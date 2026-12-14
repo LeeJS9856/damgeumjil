@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>담금질</title>
+<style>/* 담금질 - 흑백 문서 모양. 색은 검정·흰색·회색만 쓴다. 간격은 4px 배수. */
+:root{--bg:#fff;--ink:#37352f;--strong:#111;--dim:#787774;--line:#e9e9e7;--soft:#f7f6f3;--tagbg:#f1f1ef;--shade:rgba(15,15,15,.6);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--ink:#e3e2e0;--strong:#fff;--dim:#9b9a97;--line:#2f2f2f;--soft:#202020;--tagbg:#2a2a2a;--shade:rgba(0,0,0,.7)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;overscroll-behavior:none;word-break:keep-all;overflow-wrap:anywhere;-webkit-user-select:none;user-select:none}
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+button:disabled{opacity:.4;cursor:default}
+h1,h2,h3,h4,p,dl,dd{margin:0}
+h1{font-size:32px;font-weight:700;letter-spacing:-.01em;color:var(--strong)}
+h2{font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.01em;color:var(--strong)}
+h3{font-size:18px;font-weight:600;color:var(--strong)}
+h4{font-size:12px;font-weight:500;color:var(--dim);margin-top:8px}
+b{font-weight:600;color:var(--strong)}
+.g{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.a{fill:currentColor}.b{fill:currentColor;opacity:.45}.l{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sub{color:var(--dim);font-size:13px}.sub.sm{font-size:12px}
+.sp{flex:1}
+
+/* 머리 줄 */
+.top{flex:none;padding:8px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.crumb{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.props{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.lk{min-height:32px;padding:0 8px;border-radius:4px;font-size:13px;color:var(--ink);display:inline-flex;align-items:center}
+.lk:active{background:var(--tagbg)}
+.lk.note{background:var(--strong);color:var(--bg)}
+.relics{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tag{flex:none;display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border-radius:4px;background:var(--tagbg);font-size:12px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag.line{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--dim)}
+.tag.fill{background:var(--strong);color:var(--bg)}
+
+/* 쪽 */
+.page{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:8px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.quote{padding:12px;border-radius:4px;background:var(--soft);font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500;color:var(--ink);background:var(--bg);margin-top:8px}
+.btn.go{background:var(--strong);color:var(--bg);box-shadow:none}
+.btn.sm{min-height:32px;padding:0 12px;margin:0;font-size:13px;flex:none}
+.btn:active:not(:disabled){opacity:.75}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);background:var(--bg)}
+.row>div{flex:1;display:flex;flex-direction:column;min-width:0}.row span{font-size:13px;color:var(--dim)}
+button.row:active:not(:disabled){background:var(--soft)}
+.price{flex:none;font-style:normal;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:auto}.price.no{color:var(--dim);text-decoration:line-through}
+i.price.no:not(.x){text-decoration:none}
+.note{padding:8px 12px;border-radius:4px;background:var(--soft);font-size:13px;color:var(--dim)}.note p{font-size:12px}.note b{font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl td{padding:6px 0;border-bottom:1px solid var(--line)}.tbl td:last-child{text-align:right;font-weight:600;color:var(--strong);font-variant-numeric:tabular-nums}
+
+/* 첫 쪽 */
+.title{justify-content:center;gap:8px;padding:24px}
+.picon{font-size:40px;color:var(--strong);line-height:1}
+.title .stack{margin:16px 0 8px}.title .btn{margin:0}
+
+/* 지도 */
+.mapsvg{width:100%;max-width:340px;flex:1;min-height:0;align-self:center}
+.mapsvg line{stroke:var(--line);stroke-width:1.5}.mapsvg line.on{stroke:var(--strong);stroke-width:2}
+.nd circle{fill:var(--bg);stroke:var(--line);stroke-width:1.5}.nd{color:var(--dim)}
+.nd.av{color:var(--bg);cursor:pointer}.nd.av circle{fill:var(--strong);stroke:var(--strong)}
+.nd.done{color:var(--strong)}.nd.done circle{fill:var(--tagbg);stroke:var(--strong)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}.legend span{display:inline-flex;align-items:center;gap:4px}
+
+/* 전투 */
+.combat{padding:8px 16px 12px;gap:4px;overflow:hidden}
+.combat h4{margin-top:4px}
+.enemies{display:flex;flex-direction:column;gap:4px}
+.enemy,.me{display:flex;flex-direction:column;gap:3px;padding:6px 10px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line)}
+.enemy.tgt{box-shadow:inset 0 0 0 2px var(--strong)}
+.enemy.dead{opacity:.4;padding:4px 12px}.enemy.dead b{text-decoration:line-through;font-weight:400}
+.e1{display:flex;align-items:baseline;gap:8px}.e1 b{flex:none}
+.next{margin-left:auto;font-size:13px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.hp{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.track{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;background:var(--strong);transition:width .2s}
+.tags{display:flex;flex-wrap:wrap;gap:4px}.tags:empty{display:none}
+.bar{display:flex;align-items:center;gap:4px;padding:4px 0}
+.energy{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
+.dots{display:inline-flex;gap:3px}.dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--dim)}.dots i.on{background:var(--strong);box-shadow:none}
+.handhd{display:flex;align-items:center;gap:4px;min-height:32px}.combat .handhd h4{margin:0 auto 0 0}.hint{font-size:12px;color:var(--dim)}.handhd .lk{box-shadow:inset 0 0 0 1px var(--line)}
+.hand{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:6px;align-content:start;padding:2px}
+.btn.end{flex:none}
+
+/* 카드 = 글 블록 */
+.card{position:relative;display:flex;flex-direction:column;gap:2px;padding:8px 10px 9px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);background:var(--bg);text-align:left;overflow:hidden;min-width:0}
+.c1{display:flex;align-items:center;gap:6px;min-width:0}
+.cost{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ink);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--strong);font-variant-numeric:tabular-nums}
+.nm{font-weight:600;color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvb{flex:none;font-size:12px;font-weight:600;padding:0 5px;border-radius:4px;background:var(--tagbg);color:var(--strong);font-variant-numeric:tabular-nums}
+.card.max .lvb{background:var(--strong);color:var(--bg)}
+.tx{font-size:13px;line-height:1.45}.tx u{text-decoration:underline;text-underline-offset:2px;color:var(--strong);font-weight:600}
+.kw{font-weight:500;color:var(--dim)}
+.c3{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:11px;color:var(--dim)}
+.xp{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--line)}.xp i{display:block;height:100%;background:var(--dim)}
+.card.condon{box-shadow:inset 0 0 0 1px var(--strong)}
+.card.sel{box-shadow:inset 0 0 0 2px var(--strong);background:var(--soft)}
+.card.no{opacity:.45}
+.card.canup{box-shadow:inset 0 0 0 1.5px var(--strong)}
+.card[data-act]:active{background:var(--soft)}
+
+/* 겹침 창 */
+.modal{position:absolute;inset:0;z-index:20;background:var(--shade);display:flex;align-items:flex-end}
+.panel{width:100%;max-height:92%;overflow-y:auto;padding:16px 16px 24px;border-radius:12px 12px 0 0;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.mh{display:flex;align-items:center;gap:8px}.mh h3{margin-right:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:6px}
+.xprow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.pickbr{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line)}
+.pickbr:active{background:var(--soft)}.brn{display:flex;flex-direction:column}.brn span{font-size:13px;color:var(--dim)}
+.help dt{font-weight:600;color:var(--strong);margin-top:12px}.help dd{font-size:13px}
+
+/* 숫자 띄우기·알림 */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+.fl{position:absolute;transform:translate(-50%,0);padding:0 6px;border-radius:4px;background:var(--strong);color:var(--bg);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;animation:fl .85s ease-out forwards}
+@keyframes fl{0%{opacity:0;transform:translate(-50%,4px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:50;max-width:88vw;padding:8px 12px;border-radius:6px;background:var(--strong);color:var(--bg);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.me{background:var(--soft);box-shadow:none;margin-top:2px}.me .hp b{font-size:14px}
+.stack>.card,.panel>.card{flex:none}
+.card{-webkit-touch-callout:none}
+.gl dt{margin-top:8px}.gl dt:first-child{margin-top:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fx"></div>
+<div id="toast" role="status"></div>
+<script>'use strict';
+// 담금질 - 데이터
+// 카드: n 이름, t 종류(atk 공격 / skl 기술 / pow 지속 / sts 방해), c 비용, r 희귀도(0 시작 1 흔함 2 드묾 3 귀함)
+// a 그림 [주, 보조], b 기본 수치, u 강화 한 단계마다 오르는 수치(배열이면 단계별 누적)
+// br 갈림 강화 두 가지 [이름, 설명, 수치 변화], x 덧붙는 설명, dyn 추가 피해, fx 고유 효과, pw 지속 효과
+const TYPE = { atk: '공격', skl: '기술', pow: '지속', sts: '방해' };
+const RARITY = ['시작', '흔함', '드묾', '귀함'];
+
+const CARDS = {
+  // ── 시작 카드
+  hammer: { n: '망치질', t: 'atk', c: 1, r: 0, a: ['hammer', 'spark'], b: { dmg: 6 }, u: { dmg: 2 },
+    br: [['묵직한 망치', '피해 +3, 균열 1', { dmg: 3, crack: 1 }], ['잰 망치', '두 번 때리고 피해 -5', { hits: 1, dmg: -5 }]] },
+  guard: { n: '방패 들기', t: 'skl', c: 1, r: 0, a: ['shield', 'nail'], b: { blk: 5 }, u: { blk: 2 },
+    br: [['가시 방패', '가시 1', { thorn: 1 }], ['두꺼운 방패', '방어 +4', { blk: 4 }]] },
+  heatup: { n: '달구기', t: 'skl', c: 1, r: 0, a: ['flame', 'ingot'], b: { heat: 4 }, u: { heat: 1 },
+    br: [['번지는 불', '모든 적에게', { aoe: true }], ['깊은 열', '달굼 +3', { heat: 3 }]] },
+  douse: { n: '찬물 끼얹기', t: 'atk', c: 1, r: 0, a: ['bucket', 'drop'], b: { dmg: 4, chill: 1 }, u: { dmg: 2 },
+    br: [['얼음물', '냉기 +2', { chill: 2 }], ['물벼락', '모든 적에게', { aoe: true }]] },
+
+  // ── 흔함
+  uppercut: { n: '올려치기', t: 'atk', c: 1, r: 1, a: ['hammer', 'wind'], cond: { w: 'afterSkl', t: '피해 +5', add: { dmg: 5 } }, b: { dmg: 7, draw: 1 }, u: { dmg: 2 },
+    br: [['손에 익음', '카드 1장 더 뽑음', { draw: 1 }], ['힘껏', '피해 +5', { dmg: 5 }]] },
+  ember: { n: '불똥', t: 'atk', c: 0, r: 1, a: ['spark', 'flame'], b: { dmg: 3, heat: 2 }, u: { dmg: 1, heat: [0, 0, 1, 1, 2, 2] },
+    br: [['불티 비', '무작위 적을 두 번 때림', { hits: 1, rnd: true }], ['끈질긴 불', '달굼 +3', { heat: 3 }]] },
+  nails: { n: '쇠못 뿌리기', t: 'atk', c: 1, r: 1, a: ['nail', 'crack'], b: { dmg: 4, aoe: true, crack: 1 }, u: { dmg: 2 },
+    br: [['깊이 박힘', '균열 +1', { crack: 1 }], ['한 움큼', '피해 +4', { dmg: 4 }]] },
+  double: { n: '맞망치', t: 'atk', c: 1, r: 1, a: ['xhammer', 'spark'], cond: { w: 'afterAtk', t: '피해 +2', add: { dmg: 2 } }, b: { dmg: 4, hits: 2 }, u: { dmg: 1 },
+    br: [['세 박자', '한 번 더 때림', { hits: 1 }], ['달군 머리', '달굼 3', { heat: 3 }]] },
+  press: { n: '찍어 누르기', t: 'atk', c: 2, r: 1, a: ['anvil', 'crack'], cond: { w: 'afterAtk', t: '균열 +1', add: { crack: 1 } }, b: { dmg: 13, crack: 2 }, u: { dmg: 4 },
+    br: [['빠른 손', '비용 -1', { cost: -1 }], ['짓이기기', '피해 +9', { dmg: 9 }]] },
+  bellows: { n: '풀무질', t: 'skl', c: 1, r: 1, a: ['bellows', 'flame'], b: { heat: 3, aoe: true, draw: 1 }, u: { heat: 1 },
+    br: [['센 바람', '달굼 +3', { heat: 3 }], ['긴 호흡', '카드 1장 더 뽑음', { draw: 1 }]] },
+  crouch: { n: '웅크리기', t: 'skl', c: 1, r: 1, a: ['shield', 'boot'], cond: { w: 'first', t: '방어 +4', add: { blk: 4 } }, b: { blk: 8 }, u: { blk: 2 },
+    br: [['틈 엿보기', '카드 1장 뽑음', { draw: 1 }], ['바위 자세', '방어 +5', { blk: 5 }]] },
+  apron: { n: '앞치마 여미기', t: 'skl', c: 0, r: 1, a: ['apron', 'wind'], b: { blk: 3, draw: 1 }, u: { blk: 1 },
+    br: [['두 겹', '방어 +3', { blk: 3 }], ['날랜 손', '카드 1장 더 뽑음', { draw: 1 }]] },
+  pour: { n: '쇳물 붓기', t: 'atk', c: 2, r: 1, a: ['ladle', 'flame'], b: { dmg: 9, heat: 5 }, u: { dmg: 3, heat: 1 },
+    br: [['쏟아붓기', '모든 적에게', { aoe: true }], ['끓는 쇳물', '달굼 +5', { heat: 5 }]] },
+  rime: { n: '살얼음', t: 'skl', c: 1, r: 1, a: ['snow', 'shield'], b: { chill: 2, blk: 4 }, u: { blk: 2 },
+    br: [['서리 안개', '모든 적에게', { aoe: true }], ['얼음 벽', '방어 +5', { blk: 5 }]] },
+  breath: { n: '숨 고르기', t: 'skl', c: 1, r: 1, a: ['wind', 'heart'], cond: { w: 'first', t: '카드 1장 더', add: { draw: 1 } }, b: { draw: 2 }, u: { draw: [0, 0, 1, 1, 1, 2] },
+    br: [['가벼운 숨', '비용 -1', { cost: -1 }], ['깊은 숨', '기력 1', { en: 1 }]] },
+  hotiron: { n: '달군 쇠', t: 'atk', c: 1, r: 1, a: ['ingot', 'flame'], b: { dmg: 5 }, u: { dmg: 2 },
+    x: s => '대상의 달굼' + (s.mul ? '의 두 배' : '') + '만큼 피해 추가', dyn: (G, s, t) => t ? t.st.heat * (s.mul ? 2 : 1) : 0,
+    br: [['백열', '달굼의 두 배만큼 추가', { mul: true }], ['미리 달굼', '먼저 달굼 3', { preheat: 3 }]] },
+  icepick: { n: '얼음 송곳', t: 'atk', c: 1, r: 1, a: ['pick', 'snow'], cond: { w: 'n3', t: '냉기 +2', add: { chill: 2 } }, b: { dmg: 6, pierce: true, chill: 1 }, u: { dmg: 2 },
+    br: [['시린 끝', '냉기 +1', { chill: 1 }], ['긴 송곳', '피해 +4', { dmg: 4 }]] },
+  riposte: { n: '맞받아치기', t: 'atk', c: 1, r: 1, a: ['shield', 'hammer'], b: { dmg: 0 }, u: { dmg: 2 },
+    x: () => '지금 방어만큼 피해 추가', dyn: G => G.c.p.blk,
+    br: [['방패 먼저', '먼저 방어 5', { blk: 5 }], ['빈틈 찌르기', '균열 1', { crack: 1 }]] },
+  shove: { n: '어깨로 밀기', t: 'atk', c: 1, r: 1, a: ['boot', 'shield'], cond: { w: 'n3', t: '카드 1장 뽑음', add: { draw: 1 } }, b: { dmg: 5, blk: 5 }, u: { dmg: 1, blk: 1 },
+    br: [['밀어붙이기', '피해 +4', { dmg: 4 }], ['버티기', '방어 +4', { blk: 4 }]] },
+  coal: { n: '석탄 한 삽', t: 'skl', c: 1, r: 1, a: ['coal', 'flame'], b: { heat: 2, blk: 5 }, u: { heat: 1, blk: 1 },
+    br: [['두 삽', '달굼 +3', { heat: 3 }], ['온기', '체력 2 회복', { heal: 2 }]] },
+
+  // ── 드묾
+  flash: { n: '급랭', t: 'skl', c: 1, r: 2, a: ['drop', 'snow'], b: { chill: 2, qen: 1, qdraw: 1 }, u: { chill: [0, 1, 1, 1, 2, 2] },
+    x: s => '담금질이 일어나면 기력 ' + s.qen + ', 카드 ' + s.qdraw + '장', fx: (G, k, s, t, q) => { if (q) { G.c.en += s.qen; G.draw(s.qdraw); } },
+    br: [['솟는 김', '담금질 때 기력 1 더', { qen: 1 }], ['물안개', '담금질 때 카드 2장 더', { qdraw: 2 }]] },
+  kiln: { n: '불가마', t: 'pow', c: 2, r: 2, a: ['kiln', 'flame'], b: { v: 2 }, u: { v: [0, 0, 1, 1, 1, 2] },
+    x: s => '내 차례가 시작할 때 모든 적에게 달굼 ' + s.v, pw: s => ({ turnHeat: s.v }),
+    br: [['잘 마른 장작', '비용 -1', { cost: -1 }], ['센 불', '달굼 +2', { v: 2 }]] },
+  steady: { n: '단단한 마음', t: 'pow', c: 1, r: 2, a: ['heart', 'shield'], b: { v: 3 }, u: { v: 1 },
+    x: s => '내 차례가 시작할 때 방어 ' + s.v, pw: s => ({ turnBlk: s.v }),
+    br: [['굳은 다짐', '방어 +3', { v: 3 }], ['몸에 밴 버릇', '선천', { innate: true }]] },
+  craft: { n: '장인 정신', t: 'pow', c: 1, r: 2, a: ['book', 'hammer'], b: { v: 1, str: 1 }, u: { str: [0, 0, 1, 1, 1, 2] },
+    x: s => '이번 전투 동안 숙련을 ' + s.v + ' 더 얻음', pw: s => ({ xp: s.v }),
+    br: [['몰두', '숙련 1 더', { v: 1 }], ['아침 일과', '선천', { innate: true }]] },
+  temper: { n: '벼려내기', t: 'skl', c: 1, r: 2, a: ['whet', 'spark'], b: { blk: 4, v: 1, exh: true }, u: { blk: 2 },
+    x: s => '손패의 모든 카드가 이번 전투 동안 +' + s.v, fx: (G, k, s) => { G.c.hand.forEach(h => { if (CARDS[h.id].r >= 0) h.tmp = (h.tmp || 0) + s.v; }); },
+    br: [['두 번 갈기', '+1 더', { v: 1 }], ['손에 붙음', '소멸하지 않음', { exh: false }]] },
+  chain: { n: '연쇄 타격', t: 'atk', c: 1, r: 2, a: ['chain', 'spark'], b: { dmg: 3, hits: 3, rnd: true }, u: { dmg: 1 },
+    br: [['네 번째 고리', '한 번 더 때림', { hits: 1 }], ['달군 사슬', '달굼 2', { heat: 2 }]] },
+  ironwall: { n: '무쇠 방패', t: 'skl', c: 2, r: 2, a: ['shield', 'anvil'], cond: { w: 'first', t: '비용 -1', add: { cost: -1 } }, b: { blk: 15 }, u: { blk: 4 },
+    br: [['못 박힌 방패', '가시 3', { thorn: 3 }], ['버팀쇠', '다음 차례까지 방어 유지', { keep: 1 }]] },
+  blaze: { n: '불타는 일격', t: 'atk', c: 2, r: 2, a: ['hammer', 'flame'], b: { dmg: 18, selfDmg: 3, heat: 3 }, u: { dmg: 5 },
+    br: [['다룰 줄 앎', '체력을 잃지 않음', { selfDmg: -3 }], ['불길에 맡김', '피해 +10', { dmg: 10 }]] },
+  frost: { n: '서릿발', t: 'atk', c: 1, r: 2, a: ['snow', 'spark'], cond: { w: 'afterSkl', t: '냉기 +1', add: { chill: 1 } }, b: { dmg: 5, aoe: true, chill: 1 }, u: { dmg: 2 },
+    br: [['긴 겨울', '냉기 +1', { chill: 1 }], ['매서운 바람', '피해 +4', { dmg: 4 }]] },
+  wedge: { n: '틈 벌리기', t: 'skl', c: 0, r: 2, a: ['crack', 'pick'], b: { crack: 2, exh: true }, u: { crack: [0, 1, 1, 1, 2, 2] },
+    br: [['손에 익은 쐐기', '소멸하지 않음', { exh: false }], ['큰 쐐기', '모든 적에게', { aoe: true }]] },
+  oil: { n: '기름 먹이기', t: 'skl', c: 1, r: 2, a: ['oil', 'hammer'], b: { str: 2, exh: true }, u: { str: [0, 0, 1, 1, 1, 2] },
+    br: [['손목 풀기', '굳셈 2', { dex: 2 }], ['한 방울 더', '카드 1장 뽑음', { draw: 1 }]] },
+  hotbreath: { n: '뜨거운 숨', t: 'skl', c: 0, r: 2, a: ['flame', 'heart'], b: { en: 1, selfDmg: 3, exh: true }, u: { selfDmg: [0, -1, -1, -2, -2, -3] },
+    br: [['타오름', '기력 1 더', { en: 1 }], ['들숨', '카드 2장 뽑음', { draw: 2 }]] },
+  setanvil: { n: '모루 세우기', t: 'skl', c: 1, r: 2, a: ['anvil', 'shield'], b: { blk: 6, nextEn: 1 }, u: { blk: 2 },
+    br: [['든든한 받침', '방어 +5', { blk: 5 }], ['미리 챙김', '다음 차례에 카드 2장 더', { nextDraw: 2 }]] },
+  ash: { n: '재 뿌리기', t: 'skl', c: 1, r: 2, a: ['ash', 'wind'], b: { chill: 1, crack: 1, aoe: true }, u: { crack: [0, 0, 1, 1, 1, 2], chill: [0, 1, 1, 1, 2, 2] },
+    br: [['눈가림', '방어 6', { blk: 6 }], ['매운 재', '균열 +1', { crack: 1 }]] },
+  fireice: { n: '불과 얼음', t: 'atk', c: 1, r: 2, a: ['flame', 'snow'], b: { dmg: 4, preheat: 3, chill: 1 }, u: { dmg: 1, preheat: 1 },
+    br: [['더 뜨겁게', '달굼 +3', { preheat: 3 }], ['넓게', '모든 적에게', { aoe: true }]] },
+  thornmail: { n: '가시 갑옷', t: 'pow', c: 1, r: 2, a: ['nail', 'apron'], b: { thorn: 3 }, u: { thorn: 1 },
+    br: [['촘촘한 가시', '가시 +2', { thorn: 2 }], ['덧댄 갑옷', '방어 8', { blk: 8 }]] },
+  reforge: { n: '다시 벼리기', t: 'skl', c: 0, r: 2, a: ['tongs', 'wind'], b: { v: 0 }, u: { v: [0, 0, 1, 1, 1, 2] },
+    x: s => '손패를 모두 버리고 그만큼' + (s.v ? ' +' + s.v + '장' : '') + ' 뽑음',
+    fx: (G, k, s) => { const n = G.c.hand.length; G.c.disc.push(...G.c.hand.splice(0)); G.draw(n + s.v); },
+    br: [['덤', '1장 더 뽑음', { v: 1 }], ['힘 모으기', '방어 5', { blk: 5 }]] },
+
+  // ── 귀함
+  sledge: { n: '큰 메', t: 'atk', c: 3, r: 3, a: ['sledge', 'crack'], cond: { w: 'last', t: '피해 +12', add: { dmg: 12 } }, b: { dmg: 28 }, u: { dmg: 7 },
+    br: [['손에 맞는 자루', '비용 -1', { cost: -1 }], ['부수는 일격', '균열 3', { crack: 3 }]] },
+  master: { n: '명장의 손길', t: 'skl', c: 1, r: 3, a: ['hand', 'spark'], b: { v: 1, exh: true }, u: { blk: 3 },
+    x: s => '손패의 무작위 카드 ' + s.v + '장을 영구히 +1 강화', fx: (G, k, s) => G.permUp(s.v),
+    br: [['두 손', '한 장 더 강화', { v: 1 }], ['익숙한 길', '비용 -1', { cost: -1 }]] },
+  heart: { n: '용광로의 심장', t: 'pow', c: 3, r: 3, a: ['kiln', 'heart'], b: { dr: 0 }, u: { blk: 4 },
+    x: s => '내 차례마다 기력 1' + (s.dr ? ', 카드 1장' : '') + ' 더', pw: s => ({ turnEn: 1, turnDraw: s.dr }),
+    br: [['빨리 뛰는 심장', '비용 -1', { cost: -1 }], ['뜨거운 피', '내 차례마다 카드 1장 더', { dr: 1 }]] },
+  eternal: { n: '꺼지지 않는 불', t: 'pow', c: 2, r: 3, a: ['flame', 'hourglass'], b: { aoe: true }, u: { heat: 1 },
+    x: () => '적의 달굼이 줄어들지 않음', pw: () => ({ noDecay: 1 }),
+    br: [['첫 불씨', '선천', { innate: true }], ['큰불', '달굼 +4', { heat: 4 }]] },
+  storm: { n: '폭풍 담금질', t: 'skl', c: 2, r: 3, a: ['flame', 'drop'], b: { preheat: 4, chill: 1, aoe: true }, u: { preheat: 1 },
+    br: [['겹담금', '냉기 +2', { chill: 2 }], ['숨 돌릴 틈', '카드 2장 뽑음', { draw: 2 }]] },
+  copy: { n: '숙련된 손놀림', t: 'skl', c: 1, r: 3, a: ['hand', 'hammer'], b: { exh: true }, u: { blk: 2 },
+    x: () => '손패에서 가장 많이 강화된 카드를 복사해 손에 넣음. 복사본은 이번 전투에만 남음', fx: G => G.copyBest(),
+    br: [['한 수 더', '기력 1', { en: 1 }], ['몸에 익음', '소멸하지 않음', { exh: false }]] },
+  will: { n: '강철 의지', t: 'pow', c: 3, r: 3, a: ['shield', 'heart'], b: {}, u: { blk: 3 },
+    x: () => '방어가 차례가 바뀌어도 사라지지 않음', pw: () => ({ keepBlk: 1 }),
+    br: [['빠른 결심', '비용 -1', { cost: -1 }], ['굳센 몸', '굳셈 2', { dex: 2 }]] },
+  opus: { n: '걸작', t: 'atk', c: 2, r: 3, a: ['sword', 'spark'], b: { dmg: 8 }, u: { dmg: 2 },
+    x: s => '덱 전체 강화 단계의 합' + (s.full ? '' : '의 절반') + '만큼 피해 추가',
+    dyn: (G, s) => Math.floor(G.deck.reduce((a, c) => a + c.lv, 0) * (s.full ? 1 : 0.5)),
+    br: [['혼을 담음', '합 전체를 더함', { full: true }], ['두 번 휘두름', '두 번 때리고 피해 -6', { hits: 1, dmg: -6 }]] },
+
+  // ── 순서·위험을 따지는 카드
+  finisher: { n: '마무리', t: 'atk', c: 1, r: 1, a: ['sword', 'crack'], cond: { w: 'last', t: '피해 +8', add: { dmg: 8 } }, b: { dmg: 6 }, u: { dmg: 2 },
+    br: [['깔끔한 끝', '카드 2장 뽑음', { draw: 2 }], ['깊은 끝', '피해 +5', { dmg: 5 }]] },
+  emptyhand: { n: '빈손 막기', t: 'skl', c: 1, r: 1, a: ['hand', 'shield'], b: { blk: 3 }, u: { blk: 1 },
+    x: s => '손에 남은 다른 카드 1장마다 방어 ' + (2 + (s.per || 0)) + ' 더', bdyn: (G, s, k) => G.c.hand.filter(h => h !== k).length * (2 + (s.per || 0)),
+    br: [['움켜쥠', '카드 1장마다 방어 1 더', { per: 1 }], ['쥔 채로', '보존', { retain: true }]] },
+  coolme: { n: '식히기', t: 'skl', c: 1, r: 1, a: ['bucket', 'heart'], b: { blk: 4 }, u: { blk: 2 },
+    x: () => '내 달굼을 모두 없애고 1마다 방어 3', fx: G => { const p = G.c.p; if (p.st.heat > 0) { G.blockP(p.st.heat * 3, true); p.st.heat = 0; } },
+    br: [['찬 수건', '체력 3 회복', { heal: 3 }], ['단단히', '방어 +4', { blk: 4 }]] },
+  glow: { n: '달아오름', t: 'skl', c: 0, r: 2, a: ['flame', 'up'], b: { en: 2, selfHeat: 3 }, u: { selfHeat: [0, 0, -1, -1, -1, -2] },
+    br: [['기세', '카드 1장 뽑음', { draw: 1 }], ['불에 익은 몸', '나에게 거는 달굼 -1', { selfHeat: -1 }]] },
+  overheat: { n: '과열 타격', t: 'atk', c: 1, r: 2, a: ['sledge', 'flame'], b: { dmg: 14 }, u: { dmg: 3 },
+    x: () => '낼 때마다 이번 전투 동안 이 카드가 -1', fx: (G, k) => { k.tmp = (k.tmp || 0) - 1; },
+    br: [['끈기', '피해 +5', { dmg: 5 }], ['불씨 남김', '달굼 3', { heat: 3 }]] },
+  stock: { n: '벼려 둔 칼', t: 'atk', c: 1, r: 2, a: ['sword', 'hourglass'], b: { dmg: 7, retain: true }, u: { dmg: 2 },
+    x: s => '손에 쥔 채 차례를 넘길 때마다 이번 전투 동안 피해 +' + (5 + (s.holdB || 0)), dyn: (G, s, t, k) => (k.hold || 0) * (5 + (s.holdB || 0)),
+    br: [['오래 벼림', '넘길 때마다 +3 더', { holdB: 3 }], ['두 번 베기', '두 번 때리고 피해 -4', { hits: 1, dmg: -4 }]] },
+  tempo: { n: '박자 맞추기', t: 'skl', c: 0, r: 2, a: ['wind', 'hammer'], cond: { w: 'afterAtk', t: '기력 1', add: { en: 1 } }, b: { draw: 1 }, u: { blk: 2 },
+    br: [['빠른 박자', '카드 1장 더 뽑음', { draw: 1 }], ['센 박자', '벼림 1', { str: 1 }]] },
+  lastblow: { n: '끝손질', t: 'atk', c: 2, r: 2, a: ['hammer', 'up'], b: { dmg: 12 }, u: { dmg: 4 },
+    x: () => '이 카드로 적을 쓰러뜨리면 이 카드가 영구히 +1', fx: (G, k, s, t) => { if (t && t.hp <= 0 && k.lv < MAXLV && !k.copy) { k.lv++; G.s.st.ups++; G.fx.push({ k: 'mast', u: k.u, id: k.id, lv: k.lv }); } },
+    br: [['가벼운 손', '비용 -1', { cost: -1 }], ['틈 노리기', '방어 무시', { pierce: true }]] },
+  cinders: { n: '잿불', t: 'skl', c: 1, r: 2, a: ['ash', 'flame'], b: { en: 2, draw: 2 }, u: { blk: 2 },
+    x: () => '손패에서 가장 덜 강화된 카드 한 장을 소멸', fx: (G, k) => { const c = G.c, pool = c.hand.filter(h => h !== k); if (!pool.length) return; const v = pool.reduce((a, b) => b.lv + (b.tmp || 0) < a.lv + (a.tmp || 0) ? b : a); c.hand.splice(c.hand.indexOf(v), 1); c.exh.push(v); if (G.has('urn')) G.blockP(3, true); },
+    br: [['남은 온기', '방어 6', { blk: 6 }], ['센 잿불', '카드 1장 더 뽑음', { draw: 1 }]] },
+  allin: { n: '혼신', t: 'atk', c: 1, r: 3, a: ['heart', 'sword'], b: { dmg: 6 }, u: { dmg: 2 },
+    x: s => '덱에서 숙련이 가장 많이 쌓인 카드의 숙련을 모두 태워 1마다 피해 +' + (4 + (s.per || 0)),
+    dyn: (G, s) => G.deck.reduce((a, c) => Math.max(a, c.xp), 0) * (4 + (s.per || 0)),
+    fx: G => { const v = G.deck.reduce((a, c) => c.xp > a.xp ? c : a); v.xp = 0; },
+    br: [['불사름', '숙련 1마다 +2 더', { per: 2 }], ['되살림', '카드 2장 뽑음', { draw: 2 }]] },
+
+  // ── 방해 카드
+  slag: { n: '쇠찌꺼기', t: 'sts', c: 1, r: -1, a: ['slag', 'ash'], b: { exh: true }, x: () => '아무 일도 일어나지 않음' },
+};
+
+// 각인: 카드에 새겨 붙이는 영구 효과. w 나올 비중, ok 붙일 수 있는 카드, ap 수치 변화
+const RUNES = {
+  edge: { n: '날 세움', d: '피해 +3', w: 3, ok: d => d.t === 'atk', ap: s => { if (s.dmg != null) s.dmg += 3; } },
+  pad: { n: '덧댐', d: '방어 +4', w: 3, ok: d => d.b.blk > 0, ap: s => { s.blk = (s.blk || 0) + 4; } },
+  cinder: { n: '불씨 박음', d: '달굼 2', w: 3, ok: d => d.t === 'atk', ap: s => { s.heat = (s.heat || 0) + 2; } },
+  rime: { n: '서리 새김', d: '냉기 1', w: 3, ok: d => d.t === 'atk', ap: s => { s.chill = (s.chill || 0) + 1; } },
+  split: { n: '쐐기 박음', d: '균열 1', w: 3, ok: d => d.t === 'atk', ap: s => { s.crack = (s.crack || 0) + 1; } },
+  grip: { n: '손잡이 감기', d: '낼 때 카드 1장 뽑음', w: 3, ok: () => true, ap: s => { s.draw = (s.draw || 0) + 1; } },
+  oiled: { n: '기름칠', d: '낼 때 방어 2', w: 3, ok: d => d.t !== 'pow', ap: s => { s.blk = (s.blk || 0) + 2; } },
+  fixed: { n: '붙박이', d: '보존', w: 2, ok: d => d.t !== 'pow', ap: s => { s.retain = true; } },
+  first: { n: '첫 불', d: '선천', w: 2, ok: () => true, ap: s => { s.innate = true; } },
+  keen: { n: '익힘새', d: '낼 때 숙련 1 더', w: 3, ok: () => true, ap: s => { s.xpB = (s.xpB || 0) + 1; } },
+  light: { n: '가벼움', d: '비용 -1', w: 1, ok: d => d.c > 0, ap: s => { s.cost -= 1; } },
+  echo: { n: '되울림', d: '전투마다 처음 낼 때 두 번 발동', w: 1, ok: d => d.t !== 'pow', ap: s => { s.echo = true; } },
+};
+
+// 연장: 가지고만 있어도 효과가 나는 물건
+const RELICS = {
+  bellows: { n: '낡은 풀무', d: '전투 첫 차례에 기력 1 더', a: 'bellows' },
+  trough: { n: '물통', d: '담금질 피해가 절반 더 커짐', a: 'bucket' },
+  whet: { n: '숫돌', d: '전투를 벼림 1로 시작', a: 'whet' },
+  apron: { n: '가죽 앞치마', d: '전투를 방어 8로 시작', a: 'apron' },
+  flint: { n: '부싯돌', d: '차례마다 첫 공격에 달굼 2', a: 'spark' },
+  tongs: { n: '긴 집게', d: '차례를 끝낼 때 남은 기력 하나마다 방어 3', a: 'tongs' },
+  chip: { n: '모루 조각', d: '강화에 드는 불씨가 1 줄어듦', a: 'anvil' },
+  note: { n: '장인의 수첩', d: '카드를 낼 때 숙련을 1 더 얻음', a: 'book' },
+  shoe: { n: '행운의 편자', d: '전투에서 이기면 불씨 2 더', a: 'horseshoe' },
+  icebag: { n: '얼음 주머니', d: '냉기를 걸 때 1 더', a: 'bag' },
+  mail: { n: '쇠못 조끼', d: '전투를 가시 3으로 시작', a: 'nail' },
+  wick: { n: '용광로 심지', d: '차례마다 첫 담금질에 기력 1', a: 'kiln' },
+  lantern: { n: '광부의 등불', d: '전투 첫 차례에 카드 2장 더', a: 'lantern' },
+  silver: { n: '은 망치', d: '+3 이상인 공격 카드의 피해 +2', a: 'hammer' },
+  bell: { n: '금 간 종', d: '균열을 걸 때 1 더', a: 'bell' },
+  herb: { n: '약초 주머니', d: '전투에서 이기면 체력 4 회복', a: 'herb' },
+  mold: { n: '쌍둥이 주형', d: '보상 카드가 +1 강화되어 나옴', a: 'mold' },
+  seal: { n: '명장의 인장', d: '차례마다 처음 내는 +5 카드가 카드 1장을 뽑음', a: 'stamp' },
+  urn: { n: '재 단지', d: '카드가 소멸할 때 방어 3', a: 'ash' },
+  weight: { n: '무거운 추', d: '최대 체력 +10', a: 'weight' },
+  // 우두머리 연장
+  coal: { n: '검은 석탄', d: '차례마다 기력 1 더. 모닥불에서 쉴 수 없음', a: 'coal', boss: 1 },
+  bag: { n: '큰 연장 가방', d: '차례마다 카드 1장 더', a: 'chest', boss: 1 },
+  kinganvil: { n: '왕의 모루', d: '얻는 즉시 덱의 모든 카드가 +1', a: 'crown', boss: 1 },
+  heartstone: { n: '불씨 돌', d: '전투에서 이기면 불씨 3 더', a: 'flame', boss: 1 },
+};
+
+// 적: hp 범위, ai(적, 적의 차례 수, 게임) → 행동
+// 특성: armor 타격마다 피해 감소, thorn 가시, immune 면역 상태, rage 한 차례에 이 수를 넘겨 카드를 내면 벼림 +1
+// 행동: dmg 피해, hits 횟수, blk 방어, str 벼림, heal 회복, all 모든 아군에게, heat·chill·crack 내게 거는 상태, slag 쇠찌꺼기 섞기
+const ENEMIES = {
+  rat: { n: '석탄 쥐', hp: [11, 14], ai: (e, t) => t % 3 === 2 ? { crack: 1, dmg: 3 } : { dmg: 5 } },
+  beetle: { n: '녹 벌레', hp: [15, 18], armor: 2, ai: (e, t) => [{ dmg: 6 }, { blk: 7, slag: 1 }, { dmg: 8 }][t % 3] },
+  bat: { n: '갱도 박쥐', hp: [15, 18], ai: (e, t) => t % 3 === 2 ? { chill: 1, dmg: 2 } : { dmg: 3, hits: 2 } },
+  miner: { n: '허수아비 광부', hp: [32, 36], ai: (e, t) => [{ dmg: 9 }, { str: 2, blk: 5 }, { dmg: 7 }][t % 3] },
+  golem: { n: '굴착 골렘', hp: [68, 74], armor: 2, ai: (e, t) => [{ blk: 10, str: 1 }, { dmg: 15 }, { dmg: 5, hits: 3 }, { crack: 2, dmg: 6 }][t % 4] },
+  mole: { n: '두더지 왕', hp: [150, 150], ai: (e, t) => [{ dmg: 9, slag: 1 }, { blk: 14, str: 2 }, { dmg: 5, hits: 3 }, { dmg: 16, crack: 2 }][t % 4] },
+
+  leech: { n: '용암 거머리', hp: [30, 34], immune: 'heat', ai: (e, t) => t % 2 ? { dmg: 10 } : { dmg: 6, heat: 2 } },
+  wisp: { n: '화산재 정령', hp: [24, 28], immune: 'chill', ai: (e, t) => [{ chill: 2 }, { dmg: 9 }, { dmg: 6, crack: 1 }][t % 3] },
+  slime: { n: '쇳물 덩이', hp: [46, 52], ai: (e, t) => [{ dmg: 10 }, { slag: 2, blk: 6 }, { dmg: 14 }][t % 3] },
+  guard: { n: '화로 수비병', hp: [52, 58], ai: (e, t) => [{ blk: 12, dmg: 7 }, { dmg: 13 }, { str: 2, blk: 8 }][t % 3] },
+  engine: { n: '풀무 기계', hp: [135, 145], rage: 4, ai: (e, t) => [{ str: 3 }, { dmg: 8, hits: 2 }, { heat: 4, dmg: 6 }, { dmg: 8, hits: 2 }][t % 4] },
+  warden: { n: '수문장 가람', hp: [235, 235], ai: (e, t) => [{ dmg: 11, heat: 3 }, { blk: 16, str: 2 }, { dmg: 6, hits: 3 }, { crack: 2, chill: 2 }, { dmg: 20 }][t % 5] },
+
+  sentinel: { n: '강철 파수꾼', hp: [72, 80], thorn: 3, ai: (e, t) => [{ blk: 16 }, { dmg: 17 }, { dmg: 11, crack: 1 }][t % 3] },
+  dancer: { n: '불꽃 무용수', hp: [54, 60], immune: 'heat', ai: (e, t) => [{ dmg: 5, hits: 3 }, { heat: 4 }, { dmg: 6, hits: 3 }][t % 3] },
+  priest: { n: '그을음 사제', hp: [60, 66], ai: (e, t) => [{ str: 2, all: true }, { dmg: 12 }, { heal: 12, all: true }][t % 3] },
+  lump: { n: '식은 쇳덩이', hp: [84, 92], armor: 4, ai: (e, t) => t % 2 ? { dmg: 21 } : { blk: 14, chill: 1 } },
+  shade: { n: '명장의 그림자', hp: [185, 195], rage: 5, ai: (e, t) => [{ dmg: 11, hits: 2 }, { str: 2, blk: 12 }, { crack: 2, dmg: 10 }, { dmg: 26 }][t % 4] },
+  cold: { n: '식어 버린 심장', hp: [420, 420], ai: (e, t) => e.hp > e.mhp / 2
+    ? [{ chill: 2, dmg: 8 }, { blk: 18, str: 1 }, { dmg: 9, hits: 3 }, { dmg: 20, crack: 1 }][t % 4]
+    : [{ heat: 5, dmg: 10 }, { dmg: 8, hits: 4 }, { str: 3, blk: 10 }, { dmg: 30 }][t % 4] },
+};
+
+// 층: 쉬운 무리, 보통 무리, 정예, 우두머리. hp·dmg 는 난이도 조절 배율
+const ACTS = [
+  { n: '버려진 갱도', sub: '첫째 층', hp: 1, dmg: 1, easy: [['rat', 'rat'], ['beetle'], ['bat', 'bat']],
+    norm: [['miner'], ['rat', 'beetle'], ['bat', 'rat', 'rat'], ['beetle', 'bat'], ['miner', 'rat']], elite: [['golem']], boss: ['mole'] },
+  { n: '용암 수로', sub: '둘째 층', hp: 1, dmg: 1, easy: [['leech', 'leech'], ['guard'], ['wisp', 'leech']],
+    norm: [['wisp', 'slime'], ['slime', 'leech'], ['guard', 'wisp'], ['wisp', 'wisp', 'leech'], ['guard', 'leech']], elite: [['engine']], boss: ['warden'] },
+  { n: '큰 화로', sub: '셋째 층', hp: 1, dmg: 1, easy: [['sentinel'], ['dancer', 'dancer'], ['lump']],
+    norm: [['priest', 'sentinel'], ['dancer', 'priest'], ['lump', 'dancer'], ['sentinel', 'dancer'], ['priest', 'lump']], elite: [['shade']], boss: ['cold'] },
+];
+
+// 사건: o 선택지 [글, 설명, 실행(G) → 결과 글 또는 {pick: 고르기 종류}], ok 고를 수 있는 조건
+const EVENTS = {
+  cavein: { n: '무너진 갱도', a: 'pick', d: '길이 돌무더기로 막혀 있다. 돌 틈에서 쇠붙이가 반짝인다.',
+    o: [['돌을 치운다', '체력 6을 잃고 연장을 얻음', G => { G.s.hp = Math.max(1, G.s.hp - 6); const r = G.newRelic(); G.addRelic(r); return RELICS[r].n + '을 손에 넣었다.'; }],
+      ['돌아간다', '아무 일도 없음', () => '다른 길을 찾아 돌아갔다.']] },
+  grinder: { n: '떠돌이 숫돌 장수', a: 'whet', d: '등짐을 진 노인이 숫돌을 돌리고 있다. 은전을 내면 날을 세워 주겠다고 한다.',
+    o: [['맡긴다', '은전 40을 내고 무작위 카드 2장 +1', G => { G.s.gold -= 40; return G.randUp(2) + ' 강화되었다.'; }, G => G.s.gold >= 40],
+      ['어깨너머로 배운다', '불씨 2', G => { G.s.ember += 2; return '손놀림을 눈에 익혔다. 불씨 2를 얻었다.'; }]] },
+  hearth: { n: '식은 화덕', a: 'kiln', d: '누군가 쓰다 버린 화덕에 숯이 조금 남아 있다.',
+    o: [['불을 지핀다', '불씨 5', G => { G.s.ember += 5; return '숯에 불이 붙었다. 불씨 5를 얻었다.'; }],
+      ['곁에서 쉰다', '체력 12 회복', G => { G.s.hp = Math.min(G.s.mhp, G.s.hp + 12); return '온기에 몸을 녹였다.'; }]] },
+  toolbox: { n: '버려진 연장통', a: 'chest', d: '녹슨 연장통이 반쯤 열려 있다. 안쪽에서 덜그럭 소리가 난다.',
+    o: [['손을 넣는다', '체력 5를 잃고 각인을 얻음', G => { G.s.hp = Math.max(1, G.s.hp - 5); const r = G.runeChoices(1)[0]; G.s.runes.push(r); return '무언가에 물렸지만 ' + RUNES[r].n + ' 각인을 건졌다.'; }],
+      ['그냥 간다', '아무 일도 없음', () => '연장통을 닫아 두고 지나갔다.']] },
+  goblin: { n: '내기 도깨비', a: 'coin', d: '도깨비가 은전을 튕기며 내기를 건다. 맞히면 두 배로 돌려준다고 한다.',
+    o: [['은전 30을 건다', '절반 확률로 은전 60을 얻거나 30을 잃음', G => { if (G.rnd() < 0.5) { G.s.gold += 60; return '맞혔다. 은전 60을 받았다.'; } G.s.gold -= 30; return '틀렸다. 도깨비가 웃으며 은전을 가져갔다.'; }, G => G.s.gold >= 30],
+      ['거절한다', '아무 일도 없음', () => '도깨비는 심심한 얼굴로 사라졌다.']] },
+  mold: { n: '낡은 주형', a: 'mold', d: '아직 쓸 만한 주형이 선반에 놓여 있다. 한 번은 쓸 수 있겠다.',
+    o: [['카드를 찍어 낸다', '카드 한 장을 복제', () => ({ pick: 'dup' })],
+      ['카드를 녹인다', '카드 한 장을 덱에서 없앰', () => ({ pick: 'remove' })]] },
+  relic: { n: '광부의 유품', a: 'lantern', d: '벽에 기댄 채 굳어 버린 광부 곁에 보따리가 놓여 있다.',
+    o: [['도시락을 먹는다', '최대 체력 +5', G => { G.s.mhp += 5; G.s.hp += 5; return '오래됐지만 든든했다.'; }],
+      ['은전을 챙긴다', '은전 50', G => { G.s.gold += 50; return '은전 50을 챙겼다.'; }]] },
+  hotanvil: { n: '달궈진 모루', a: 'anvil', d: '아무도 없는데 모루가 벌겋게 달아 있다. 지금이라면 무엇이든 잘 벼려질 것 같다.',
+    o: [['한 장에 공을 들인다', '고른 카드 한 장 +2', () => ({ pick: 'up2' })],
+      ['두루 손본다', '무작위 카드 3장 +1', G => G.randUp(3) + ' 강화되었다.']] },
+};
+
+;
+'use strict';
+// 담금질 - 그림 (전부 손으로 그린 SVG. 글자·이모지 아이콘은 쓰지 않는다)
+// 24×24 기호: a 주색, b 보조색, l 선
+const HAMMER = '<rect class="b" x="11" y="8" width="2.4" height="14" rx="1"/><rect class="a" x="5" y="2.5" width="14" height="7" rx="1.5"/>';
+const GLYPH = {
+  hammer: '<g transform="rotate(40 12 12)">' + HAMMER + '</g>',
+  xhammer: '<g transform="rotate(40 12 12)">' + HAMMER + '</g><g transform="rotate(-40 12 12)">' + HAMMER + '</g>',
+  sledge: '<g transform="rotate(40 12 12)"><rect class="b" x="11" y="9" width="2.4" height="14" rx="1"/><rect class="a" x="3" y="1" width="18" height="9" rx="1.5"/><rect class="b" x="3" y="4.7" width="18" height="1.6"/></g>',
+  spark: '<path class="a" d="M11 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><path class="b" d="M19 2l.8 2.2 2.2.8-2.2.8L19 8l-.8-2.2L16 5l2.2-.8z"/>',
+  shield: '<path class="a" d="M12 2l8 3v6c0 5-3.5 9-8 11-4.500-2-8-6-8-11V5z"/><path class="b" d="M12 5v14c3-1.700 5-4.600 5-8V6.900z"/>',
+  nail: '<path class="a" d="M5 3h5v2H8.600v12L7.500 21 6.400 17V5H5z"/><path class="b" d="M14 6h5v2h-1.400v9l-1.100 4-1.100-4V8H14z"/>',
+  flame: '<path class="a" d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9z"/><path class="b" d="M12 13c1 1.500 2.500 2.500 2.500 4.500a2.500 2.500 0 01-5 0c0-1.500 1-2 1.500-3 .500.300.800.800 1 1.300.200-1 .300-1.800 0-2.800z"/>',
+  ingot: '<path class="a" d="M6 9h12l4 8H2z"/><path class="b" d="M6 9h12l1.500 3h-15z"/>',
+  bucket: '<path class="a" d="M4 9h16l-2 12H6z"/><path class="b" d="M4 9h16l-.500 3h-15z"/><path class="l" d="M5 9c0-8 14-8 14 0"/>',
+  drop: '<path class="a" d="M12 2c4 6 7 9 7 13a7 7 0 01-14 0c0-4 3-7 7-13z"/><path class="b" d="M8.500 15a3.500 3.500 0 003.500 3.500v1.500a5 5 0 01-5-5z"/>',
+  wind: '<path class="l" d="M2 8h11a3 3 0 10-3-3M2 12h17a3 3 0 11-3 3M2 16h8a2.500 2.500 0 11-2.500 2.500"/>',
+  crack: '<path class="a" d="M13 1l-6 9h4l-4 6h4l-3 7 10-10h-4l5-6h-5l3-6z"/>',
+  anvil: '<path class="a" d="M3 6h14v2h4c0 3-3 4-6 4v3h3v4H6v-4h3v-3C5 12 3 9 3 6z"/><rect class="b" x="6" y="17" width="12" height="2"/>',
+  bellows: '<path class="a" d="M3 10l10-6 4 7-4 7-10-6z"/><path class="b" d="M17 9h5v4h-5z"/><path class="l" d="M6.500 8.500v5M9.500 7v8"/>',
+  boot: '<path class="a" d="M8 2h6v11l6 3v4H6V13z"/><rect class="b" x="6" y="19" width="14" height="2.500"/>',
+  apron: '<path class="a" d="M8 2h8l1 5 3 2v12H4V9l3-2z"/><rect class="b" x="9" y="12" width="6" height="5" rx="1"/>',
+  ladle: '<rect class="b" x="12.500" y="2" width="2.200" height="10"/><path class="a" d="M4 11h16a8 8 0 01-16 0z"/><path class="b" d="M10 20c0 1.500 1 1.500 1 3M14 20c0 1-.800 1.200-.800 2.500" style="fill:none;stroke:currentColor;stroke-width:1.500;opacity:.6"/>',
+  snow: '<path class="l" d="M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M12 6L9.500 3.500M12 6l2.500-2.500M12 18l-2.500 2.500M12 18l2.500 2.500"/>',
+  heart: '<path class="a" d="M12 21C5 15 2 12 2 8a5 5 0 0110-1.500A5 5 0 0122 8c0 4-3 7-10 13z"/><path class="b" d="M7 5.500A3 3 0 004.500 9c0 .800.200 1.500.600 2.200C4 9 5 6.500 7 5.500z"/>',
+  pick: '<g transform="rotate(45 12 12)"><rect class="b" x="11" y="5" width="2.200" height="18" rx="1"/><path class="a" d="M1 9c5-7 17-7 22 0-5-3.500-17-3.500-22 0z"/></g>',
+  kiln: '<path class="a" d="M4 22V11a8 8 0 0116 0v11z"/><path class="b" d="M8 22v-7a4 4 0 018 0v7z"/><rect class="a" x="10" y="1" width="4" height="4"/>',
+  book: '<path class="a" d="M3 4h7a2 2 0 012 2v14a2 2 0 00-2-2H3z"/><path class="b" d="M21 4h-7a2 2 0 00-2 2v14a2 2 0 012-2h7z"/>',
+  whet: '<g transform="rotate(-25 12 12)"><rect class="a" x="3" y="9" width="18" height="6" rx="1"/><rect class="b" x="3" y="9" width="18" height="2"/></g>',
+  chain: '<rect class="l" x="2.500" y="7" width="10" height="7" rx="3.500"/><rect class="l" x="11.500" y="10" width="10" height="7" rx="3.500"/>',
+  oil: '<path class="a" d="M4 10h10v10H4z"/><path class="b" d="M14 12l7-4v2l-5 4h-2z"/><rect class="a" x="7" y="6" width="4" height="4"/>',
+  ash: '<circle class="a" cx="7" cy="14" r="4"/><circle class="b" cx="14" cy="10" r="5"/><circle class="a" cx="17" cy="17" r="3"/><circle class="b" cx="5" cy="6" r="1.500"/>',
+  tongs: '<path class="l" d="M5 2l7 11 7-11M12 13l-4 9M12 13l4 9"/>',
+  hand: '<path class="a" d="M7 22v-5l-3-5 2-1.500 2 2.500V4a1.500 1.500 0 013 0v5h1V3a1.500 1.500 0 013 0v6h1V5a1.500 1.500 0 013 0v10c0 3-1 5-2 7z"/>',
+  hourglass: '<path class="a" d="M5 2h14v3l-5 7 5 7v3H5v-3l5-7-5-7z"/><path class="b" d="M8 20h8l-4-4z"/>',
+  sword: '<g transform="rotate(45 12 12)"><path class="a" d="M12 0l2.200 4v11H9.800V4z"/><rect class="b" x="7" y="15" width="10" height="2"/><rect class="b" x="11" y="17" width="2" height="6"/></g>',
+  coal: '<path class="a" d="M3 15l4-6 6 1 2 6-5 5-5-1z"/><path class="b" d="M13 9l4-5 5 3-1 6-5 2z"/>',
+  slag: '<path class="a" d="M3 17c0-4 3-4 4-7s4-5 7-3 2 4 5 5 3 5 0 7-13 3-16-2z"/><circle class="b" cx="10" cy="14" r="2"/><circle class="b" cx="15" cy="16" r="1.200"/>',
+  lantern: '<path class="l" d="M8 5a4 4 0 018 0"/><rect class="a" x="7" y="6" width="10" height="15" rx="2"/><rect class="b" x="9.500" y="9" width="5" height="9" rx="1"/>',
+  horseshoe: '<path class="l" style="stroke-width:3.600" d="M6 20V10a6 6 0 0112 0v10"/>',
+  bell: '<path class="a" d="M12 2a2 2 0 012 2c3 1 4 4 4 8l2 5H4l2-5c0-4 1-7 4-8a2 2 0 012-2z"/><circle class="b" cx="12" cy="20" r="2"/>',
+  bag: '<path class="a" d="M8 7h8c4 4 5 8 4 12-1 3-15 3-16 0-1-4 0-8 4-12z"/><path class="b" d="M8 3h8l-1.500 4h-5z"/>',
+  stamp: '<rect class="b" x="9" y="2" width="6" height="9" rx="2"/><path class="a" d="M5 11h14v6H5z"/><rect class="b" x="4" y="19" width="16" height="2"/>',
+  mold: '<rect class="a" x="3" y="4" width="18" height="7" rx="1"/><rect class="a" x="3" y="13" width="18" height="7" rx="1"/><path class="b" d="M8 11h8v2H8z"/>',
+  herb: '<path class="a" d="M12 22V10c0-5 3-7 8-8 0 6-3 9-8 9z"/><path class="b" d="M12 17c-1-4-3-6-8-7 0 5 3 8 8 8z"/>',
+  weight: '<path class="a" d="M7 9h10l3 12H4z"/><circle class="l" cx="12" cy="6" r="3"/>',
+  coin: '<circle class="a" cx="12" cy="12" r="9"/><circle class="b" cx="12" cy="12" r="5"/>',
+  chest: '<path class="a" d="M3 11a5 5 0 015-5h8a5 5 0 015 5v9H3z"/><rect class="b" x="3" y="11" width="18" height="2"/><rect class="b" x="10.500" y="10" width="3" height="5" rx="1"/>',
+  campfire: '<path class="a" d="M12 2c1 3 4 5 4 9a4 4 0 01-8 0c0-2 1-3 1.500-5 1 .500 1.500 1.500 1.500 2.500.700-1.500 1.300-3.500 1-6.500z"/><path class="b" d="M3 17l18 3.500v-2L4 15zM21 17L3 20.500v-2L20 15z"/>',
+  skull: '<path class="a" d="M4 3l4 4h8l4-4v9c0 5-3 9-8 10-5-1-8-5-8-10z"/><path class="b" d="M7 11l4 1.500-1 2.500-3-1zM17 11l-4 1.500 1 2.500 3-1z"/>',
+  crown: '<path class="a" d="M2 7l5 5 5-8 5 8 5-5-2 12H4z"/><rect class="b" x="4" y="17" width="16" height="2"/>',
+  sign: '<rect class="b" x="11" y="3" width="2" height="19"/><path class="a" d="M5 4h11l3 2.500-3 2.500H5zM19 11H8l-3 2.500L8 16h11z"/>',
+  up: '<path class="a" d="M12 2l8 9h-5v11H9V11H4z"/>',
+  down: '<path class="a" d="M12 22l-8-9h5V2h6v11h5z"/>',
+  claw: '<path class="a" d="M5 2c3 5 4 12 2 20 4-7 4-14-2-20zM11 2c3 5 4 12 2 20 4-7 4-14-2-20zM17 2c3 5 4 12 2 20 4-7 4-14-2-20z"/>',
+  cards: '<rect class="b" x="3" y="5" width="11" height="15" rx="1.500" transform="rotate(-10 8 12)"/><rect class="a" x="9" y="4" width="11" height="15" rx="1.500" transform="rotate(8 14 12)"/>',
+  help: '<path class="a" d="M4 3h13l3 3v15H4z"/><path class="b" d="M7 8h9v1.800H7zM7 12h9v1.800H7zM7 16h6v1.800H7z"/>',
+  // 각인 무늬
+  r_edge: '<path class="l" d="M12 21V3M12 3l5 6M12 3L7 9"/>',
+  r_pad: '<path class="l" d="M6 5h12v9l-6 6-6-6z"/>',
+  r_cinder: '<path class="l" d="M12 3l5 9-5 9-5-9zM12 9v6"/>',
+  r_rime: '<path class="l" d="M12 3v18M5 7l14 10M19 7L5 17"/>',
+  r_split: '<path class="l" d="M8 3l6 7-5 3 6 8"/>',
+  r_grip: '<path class="l" d="M7 4l10 4-10 4 10 4-10 4"/>',
+  r_oiled: '<path class="l" d="M12 4c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/>',
+  r_fixed: '<path class="l" d="M5 5h14M12 5v15M7 20h10"/>',
+  r_first: '<path class="l" d="M12 20V6M6 11l6-6 6 6M6 20h12"/>',
+  r_keen: '<path class="l" d="M5 19L19 5M12 5h7v7M5 12l7 7"/>',
+  r_light: '<path class="l" d="M4 16c4-10 12-10 16 0M9 19l3-4 3 4"/>',
+  r_echo: '<path class="l" d="M4 9a4 4 0 018 0 4 4 0 008 0M4 16a4 4 0 018 0 4 4 0 008 0"/>',
+};
+function glyph(name, cls) { return '<svg class="g ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (GLYPH[name] || '') + '</svg>'; }
+function cardArt(d) {
+  return '<svg class="cart" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="bg" width="100" height="62"/>' +
+    '<path class="hatch" d="M-10 62L40 0M10 62L60 0M30 62L80 0M50 62L100 0M70 62L120 0"/><circle class="halo" cx="46" cy="33" r="25"/>' +
+    '<g class="ac" transform="translate(68 5) scale(1.150)">' + (GLYPH[d.a[1]] || '') + '</g><g class="mn" transform="translate(22 7) scale(2)">' + (GLYPH[d.a[0]] || '') + '</g></svg>';
+}
+
+// 적 그림 (100×100)
+const EART = {
+  rat: '<ellipse cx="52" cy="68" rx="30" ry="18" fill="#2b2622"/><path d="M80 70q14 4 12-12" stroke="#5a4a40" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="26" cy="62" r="13" fill="#3a332e"/><circle cx="20" cy="50" r="6" fill="#4b423b"/><circle cx="33" cy="49" r="6" fill="#4b423b"/><circle cx="21" cy="61" r="2.500" fill="#ff7a3d"/><path d="M13 66l-6 2 6 2z" fill="#c9a08a"/><path d="M40 52l8-8 10 4 6-6 8 8 4 10z" fill="#17120f"/><path d="M52 50l4-3 4 2M66 52l3-2" stroke="#ff8a3d" stroke-width="2" fill="none"/><path d="M36 84l-2 6M62 85l2 5" stroke="#3a332e" stroke-width="4" stroke-linecap="round"/>',
+  beetle: '<path d="M22 56l-12-6M20 68l-13 2M24 78l-11 8M78 56l12-6M80 68l13 2M76 78l11 8" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="62" rx="30" ry="24" fill="#8a4424"/><path d="M50 40v46" stroke="#5c2a14" stroke-width="3"/><path d="M26 54q24-10 48 0M22 68q28-8 56 0" stroke="#5c2a14" stroke-width="2.500" fill="none"/><ellipse cx="50" cy="36" rx="13" ry="9" fill="#3a2a22"/><path d="M42 30l-8-12M58 30l8-12" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="35" r="2.500" fill="#ffc46b"/><circle cx="55" cy="35" r="2.500" fill="#ffc46b"/><path d="M34 50q7-6 13-2" stroke="#d98a55" stroke-width="2" fill="none"/>',
+  bat: '<path d="M50 48L8 28l8 22-8 6 16 4-4 12 22-10z" fill="#3b3350"/><path d="M50 48l42-20-8 22 8 6-16 4 4 12-22-10z" fill="#3b3350"/><path d="M50 48L16 50M50 48l34 2" stroke="#241f33" stroke-width="2"/><ellipse cx="50" cy="54" rx="11" ry="15" fill="#241f33"/><path d="M42 42l-3-12 9 7zM58 42l3-12-9 7z" fill="#241f33"/><circle cx="46" cy="50" r="2.500" fill="#ff7a3d"/><circle cx="54" cy="50" r="2.500" fill="#ff7a3d"/><path d="M46 60l2 5 2-5 2 5 2-5" stroke="#e8dcc8" stroke-width="1.500" fill="none"/>',
+  miner: '<path d="M50 44v46M26 56h48" stroke="#6b4a2e" stroke-width="5" stroke-linecap="round"/><path d="M32 50h36l6 36H26z" fill="#4a3a30"/><path d="M34 62l8 6-6 8M62 60l-6 10 8 4" stroke="#2a2019" stroke-width="2" fill="none"/><circle cx="50" cy="32" r="13" fill="#c9a877"/><path d="M36 28a14 12 0 0128 0z" fill="#6f7d86"/><rect x="34" y="27" width="32" height="4" rx="2" fill="#56636d"/><circle cx="50" cy="20" r="4" fill="#ffc46b"/><path d="M44 35l4 3M56 35l-4 3" stroke="#2a2019" stroke-width="2.500" stroke-linecap="round"/><path d="M43 42h14" stroke="#2a2019" stroke-width="2" stroke-dasharray="2 2"/><path d="M78 40l8 44" stroke="#6b4a2e" stroke-width="4" stroke-linecap="round"/><path d="M66 40q12-10 24 0" stroke="#8fa3b0" stroke-width="5" fill="none" stroke-linecap="round"/>',
+  golem: '<path d="M28 40h44l8 20-6 30H26l-6-30z" fill="#5d5750"/><path d="M34 14h32l4 26H30z" fill="#6f6860"/><rect x="38" y="23" width="24" height="8" rx="2" fill="#17120f"/><rect x="41" y="25.500" width="6" height="3" fill="#ff8a3d"/><rect x="53" y="25.500" width="6" height="3" fill="#ff8a3d"/><circle cx="50" cy="60" r="10" fill="#17120f"/><circle cx="50" cy="60" r="5.500" fill="#ffb347"/><path d="M78 50l19 8-19 9-5-8z" fill="#8fa3b0"/><path d="M80 54l10 3M79 61l11-2" stroke="#56636d" stroke-width="1.500"/><path d="M20 52l-11 14 8 11 9-13z" fill="#6f6860"/><path d="M30 78l10 4M58 44l12 6M36 46l4 8" stroke="#3b3631" stroke-width="2"/>',
+  mole: '<ellipse cx="50" cy="64" rx="38" ry="30" fill="#4a3b33"/><ellipse cx="50" cy="74" rx="24" ry="18" fill="#6b574b"/><path d="M33 20l5 11 6-10 6 11 6-11 6 10 5-11 2 20H31z" fill="#e0a83a"/><rect x="31" y="38" width="38" height="4.500" fill="#b07f22"/><circle cx="50" cy="29" r="2.500" fill="#e2553f"/><path d="M40 55l-10-7M60 55l10-7" stroke="#17120f" stroke-width="3" stroke-linecap="round"/><path d="M50 60l3-7 2 7 7-2-5 5 5 5-7-2-2 7-3-7-7 2 5-5-5-5z" fill="#f0a0a8"/><path d="M14 68l-11 4 3 4-5 3 5 3-2 5 15-7zM86 68l11 4-3 4 5 3-5 3 2 5-15-7z" fill="#e8dcc8"/><path d="M44 82h12" stroke="#17120f" stroke-width="2"/><path d="M47 82v5M53 82v5" stroke="#e8dcc8" stroke-width="3"/>',
+  leech: '<path d="M20 86q-8-24 14-30t20-22q-2-14 14-18" stroke="#7a2416" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M20 86q-8-24 14-30t20-22q-2-14 14-18" stroke="#ff8a3d" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="70" cy="15" r="12" fill="#5c1a10"/><circle cx="70" cy="15" r="6.500" fill="#ffc46b"/><path d="M65 10l2.500 4M75 10l-2.500 4M65 20l2.500-3.500M75 20l-2.500-3.500" stroke="#5c1a10" stroke-width="1.800"/>',
+  wisp: '<path d="M50 14c18 0 30 14 28 30 10 6 8 24-6 26-2 12-18 16-26 8-10 6-26 0-24-14-12-6-8-24 4-26 0-14 10-24 24-24z" fill="#77706b"/><path d="M36 36q14-12 28 0M30 60q20 12 40 0" stroke="#4d4743" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="41" cy="47" r="5.500" fill="#17120f"/><circle cx="59" cy="47" r="5.500" fill="#17120f"/><circle cx="41" cy="47" r="2.200" fill="#ff8a3d"/><circle cx="59" cy="47" r="2.200" fill="#ff8a3d"/><circle cx="18" cy="86" r="4" fill="#77706b"/><circle cx="82" cy="90" r="3" fill="#77706b"/><circle cx="74" cy="10" r="3" fill="#4d4743"/>',
+  slime: '<path d="M30 38q-2-10 4-16M68 36q4-8 0-18" stroke="#ff9a3d" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="50" cy="24" r="4" fill="#ffd27a"/><path d="M12 90c-4-24 8-54 38-54s42 30 38 54z" fill="#d9541e"/><path d="M22 88c-2-18 8-40 28-40s30 22 28 40z" fill="#ff9a3d"/><path d="M34 86c0-10 6-24 16-24s16 14 16 24z" fill="#ffd27a"/><circle cx="40" cy="62" r="5" fill="#17120f"/><circle cx="60" cy="62" r="5" fill="#17120f"/><path d="M42 75q8 6 16 0" stroke="#17120f" stroke-width="2.500" fill="none" stroke-linecap="round"/>',
+  guard: '<path d="M78 12v78" stroke="#6b4a2e" stroke-width="4"/><path d="M78 0l7 15H71z" fill="#c9d6de"/><path d="M38 36h24l6 50H32z" fill="#56636d"/><circle cx="50" cy="26" r="12" fill="#8fa3b0"/><path d="M38 23h24v7H38z" fill="#17120f"/><rect x="42" y="25" width="16" height="3" fill="#ff8a3d"/><path d="M50 14V5" stroke="#a6532b" stroke-width="4" stroke-linecap="round"/><path d="M12 40h32v30q-16 20-32 0z" fill="#3e4850"/><path d="M28 44v32M17 55h22" stroke="#8fa3b0" stroke-width="2.500"/><path d="M36 88h10M54 88h10" stroke="#2c3338" stroke-width="6"/>',
+  engine: '<path d="M68 8q-6-6 2-9M73 7q6-5 2-9" stroke="#77706b" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="18" y="46" width="64" height="40" rx="4" fill="#4b4037"/><path d="M26 46l6-22h20l6 22z" fill="#6b4a2e"/><path d="M30 38h24M32 30h20" stroke="#3a2a1c" stroke-width="2"/><rect x="62" y="14" width="12" height="32" fill="#3b3631"/><path d="M60 10h16v6H60z" fill="#56636d"/><circle cx="36" cy="66" r="12" fill="#8fa3b0"/><circle cx="36" cy="66" r="12" fill="none" stroke="#56636d" stroke-width="5" stroke-dasharray="4 3.500"/><circle cx="36" cy="66" r="4" fill="#17120f"/><rect x="56" y="56" width="20" height="14" rx="2" fill="#17120f"/><rect x="59" y="59" width="14" height="8" fill="#ff8a3d"/><path d="M14 88h72" stroke="#2a2420" stroke-width="6" stroke-linecap="round"/>',
+  warden: '<path d="M34 12L27 0l13 5M66 12L73 0 60 5" fill="#8fa3b0"/><path d="M12 40L3 72l11 8 6-36zM88 40l9 32-11 8-6-36z" fill="#56636d"/><path d="M22 34h56l10 58H12z" fill="#3b3631"/><path d="M30 34V20l8-8h24l8 8v14z" fill="#56636d"/><path d="M36 21h28v9H36z" fill="#17120f"/><path d="M40 23.500h8v4h-8zM52 23.500h8v4h-8z" fill="#ffb347"/><path d="M50 40l-6 14 8 6-10 14 6 16" stroke="#ff8a3d" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M30 50l8 10M70 48l-6 14 6 10" stroke="#ff8a3d" stroke-width="2" fill="none"/><rect x="22" y="86" width="56" height="6" fill="#2a2420"/>',
+  sentinel: '<path d="M84 12v74" stroke="#56636d" stroke-width="5" stroke-linecap="round"/><path d="M75 22h18" stroke="#56636d" stroke-width="5" stroke-linecap="round"/><path d="M36 34h28l8 30-6 28H34l-6-28z" fill="#8fa3b0"/><path d="M50 34v58M36 62h28" stroke="#56636d" stroke-width="2"/><path d="M38 8h24l4 26H34z" fill="#c9d6de"/><path d="M40 17h20v4.500H40z" fill="#17120f"/><path d="M50 21v11" stroke="#17120f" stroke-width="3"/><path d="M50 8V0" stroke="#7fd6ff" stroke-width="4" stroke-linecap="round"/><path d="M28 44l-13 8 4 23 11-6z" fill="#6f7d86"/><path d="M72 44l11 6" stroke="#6f7d86" stroke-width="8" stroke-linecap="round"/>',
+  dancer: '<path d="M34 44Q18 38 12 22M66 44q16-6 22-22" stroke="#ff7a2e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M12 22l-5-8 9 2zM88 22l5-8-9 2z" fill="#ffc46b"/><path d="M50 22c8 10 14 16 12 28 8 2 14 12 8 22-4 8-14 14-20 20-6-6-16-12-20-20-6-10 0-20 8-22-2-12 4-18 12-28z" fill="#ff7a2e"/><path d="M50 36c5 8 8 12 6 20 6 2 8 10 4 16-3 5-7 8-10 11-3-3-7-6-10-11-4-6-2-14 4-16-2-8 1-12 6-20z" fill="#ffc46b"/><circle cx="50" cy="16" r="9" fill="#ffe2a8"/><path d="M46 15h2M52 15h2" stroke="#7a2416" stroke-width="2" stroke-linecap="round"/>',
+  priest: '<path d="M76 58q-6-8 0-14 6-6 0-14" stroke="#77706b" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M50 8c14 0 20 12 20 24l10 60H20l10-60c0-12 6-24 20-24z" fill="#2c2623"/><path d="M50 16c8 0 12 7 12 14s-5 14-12 14-12-7-12-14 4-14 12-14z" fill="#0f0c0a"/><circle cx="45" cy="30" r="2.500" fill="#ff8a3d"/><circle cx="55" cy="30" r="2.500" fill="#ff8a3d"/><path d="M50 50v40M38 62h24" stroke="#4d4440" stroke-width="3"/><path d="M76 44v20" stroke="#8fa3b0" stroke-width="2"/><path d="M69 64h14l-2 13h-10z" fill="#8fa3b0"/><rect x="71" y="68" width="10" height="3" fill="#ff8a3d"/>',
+  lump: '<path d="M16 40l22-22 34 6 14 28-8 34-44 4-20-18z" fill="#3e4850"/><path d="M38 18l34 6-2 24-34-4z" fill="#56636d"/><path d="M36 44L14 70M70 48l8 38M70 48l16 4" stroke="#2c3338" stroke-width="2.500" fill="none"/><circle cx="44" cy="60" r="5.500" fill="#7fd6ff"/><circle cx="60" cy="62" r="5.500" fill="#7fd6ff"/><circle cx="44" cy="60" r="2.200" fill="#17120f"/><circle cx="60" cy="62" r="2.200" fill="#17120f"/><path d="M42 75h20" stroke="#17120f" stroke-width="3" stroke-linecap="round"/><path d="M44 26l6 4M58 28l4 6" stroke="#c9d6de" stroke-width="2" stroke-linecap="round"/>',
+  shade: '<path d="M74 54L90 24" stroke="#4d4440" stroke-width="4" stroke-linecap="round"/><rect x="82" y="8" width="17" height="12" rx="2" transform="rotate(30 90 14)" fill="#ffb347"/><path d="M80 3l-4-4M97 3l3-5M103 16h6" stroke="#ffc46b" stroke-width="2" stroke-linecap="round"/><path d="M50 10c8 0 12 6 12 13s-4 12-8 13c10 2 18 12 20 26l4 30H22l4-30c2-14 10-24 20-26-4-1-8-6-8-13s4-13 12-13z" fill="#1b1622"/><path d="M36 62h28l4 30H32z" fill="#2a2236"/><circle cx="45" cy="22" r="2.500" fill="#ffc46b"/><circle cx="55" cy="22" r="2.500" fill="#ffc46b"/><path d="M26 62q-10 8-8 24" stroke="#1b1622" stroke-width="8" fill="none" stroke-linecap="round"/>',
+  cold: '<path d="M40 10v10M50 5v13M60 10v10" stroke="#56636d" stroke-width="5" stroke-linecap="round"/><path d="M50 94C18 72 6 54 6 36a22 22 0 0144-8 22 22 0 0144 8c0 18-12 36-44 58z" fill="#2c3338"/><path d="M50 84C26 66 16 52 16 38a14 14 0 0130-4l4 6 4-6a14 14 0 0130 4c0 14-10 28-34 46z" fill="#3e4850"/><path d="M50 28l-8 16 12 8-10 14 8 10-2 12" stroke="#7fd6ff" stroke-width="3.500" fill="none" stroke-linejoin="round"/><path d="M28 32l6 12-6 8M72 32l-6 12 8 10" stroke="#7fd6ff" stroke-width="2" fill="none"/><circle cx="36" cy="50" r="5.500" fill="#0f0c0a"/><circle cx="64" cy="50" r="5.500" fill="#0f0c0a"/><circle cx="36" cy="50" r="2.200" fill="#7fd6ff"/><circle cx="64" cy="50" r="2.200" fill="#7fd6ff"/><path d="M50 64l-3.500 7h7z" fill="#ff8a3d"/>',
+  smith: '<path d="M24 96V66c0-11 11-18 26-18s26 7 26 18v30z" fill="#6b4a2e"/><path d="M38 52h24v44H38z" fill="#3a2a1c"/><path d="M44 62h12v8H44z" fill="#56636d"/><circle cx="50" cy="32" r="15" fill="#d9a77a"/><path d="M35 29a15 15 0 0130 0c-6-5-24-5-30 0z" fill="#5a3a22"/><path d="M33 30h34v4H33z" fill="#a6532b"/><path d="M44 36h2M54 36h2" stroke="#3a2a1c" stroke-width="2.500" stroke-linecap="round"/><path d="M42 41q8 9 16 0z" fill="#5a3a22"/>',
+};
+function enemyArt(id) { return '<svg viewBox="0 0 100 100" aria-hidden="true">' + (EART[id] || '') + '</svg>'; }
+
+;
+'use strict';
+// 담금질 - 규칙 엔진 (화면과 무관, node 에서도 돈다)
+const MAXLV = 5;
+const COND = { first: '첫 수:', afterAtk: '공격 뒤:', afterSkl: '기술 뒤:', n3: '셋째 수부터:', last: '마지막 패:' };
+const G = {
+  s: null, c: null, fx: [],
+
+  // ── 난수 (상태를 저장해 이어하기에서도 이어짐)
+  rnd() { const s = this.s; s.rs = s.rs + 0x6D2B79F5 | 0; let t = Math.imul(s.rs ^ s.rs >>> 15, 1 | s.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; },
+  ri(a, b) { return a + Math.floor(this.rnd() * (b - a + 1)); },
+  pick(arr) { return arr[Math.floor(this.rnd() * arr.length)]; },
+  shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; },
+  wpick(items, wf) { let tot = 0; items.forEach(x => tot += wf(x)); let r = this.rnd() * tot; for (const x of items) { r -= wf(x); if (r <= 0) return x; } return items[items.length - 1]; },
+
+  has(id) { return this.s.relics.includes(id); },
+  get deck() { return this.s.deck; },
+  mk(id, lv) { return { id, u: ++this.s.uid, lv: lv || 0, br: null, ru: [], xp: 0 }; },
+
+  // ── 여정
+  newRun(seed) {
+    this.s = { rs: (seed | 0) || 1, hp: 72, mhp: 72, gold: 60, ember: 3, deck: [], relics: [], runes: [], act: 0, map: null, at: null, row: -1,
+      rmCost: 50, uid: 0, scr: 'map', pend: null, seen: [], st: { fights: 0, ups: 0, quench: 0, turns: 0, mast: 0 } };
+    ['hammer', 'hammer', 'hammer', 'hammer', 'guard', 'guard', 'guard', 'guard', 'heatup', 'douse'].forEach(id => this.s.deck.push(this.mk(id)));
+    this.genMap(); this.c = null; this.fx = [];
+  },
+  genMap() {
+    const R = 7, nodes = {}, id = (r, c) => r + '_' + c;
+    for (let w = 0; w < 4; w++) {
+      let c = w < 3 ? w : this.ri(0, 2);
+      for (let r = 0; r < R; r++) {
+        const k = id(r, c); if (!nodes[k]) nodes[k] = { id: k, r, c, nx: [], t: 'fight' };
+        if (r < R - 1) { const nc = Math.max(0, Math.min(2, c + this.ri(-1, 1))); if (!nodes[k].nx.includes(id(r + 1, nc))) nodes[k].nx.push(id(r + 1, nc)); c = nc; }
+      }
+    }
+    const all = Object.values(nodes);
+    all.forEach(n => {
+      const r = n.r, x = this.rnd();
+      if (r === 0) n.t = 'fight'; else if (r === R - 1) n.t = 'rest'; else if (r === 3) n.t = x < 0.5 ? 'chest' : 'forge';
+      else if (x < 0.42) n.t = 'fight'; else if (x < 0.63) n.t = 'event'; else if (x < 0.78) n.t = r >= 2 ? 'elite' : 'fight';
+      else if (x < 0.89) n.t = 'shop'; else if (x < 0.95) n.t = 'rest'; else n.t = 'forge';
+    });
+    const mid = all.filter(n => n.r > 0 && n.r < R - 1 && n.r !== 3);
+    if (!mid.some(n => n.t === 'shop')) this.pick(mid.filter(n => n.r >= 2)).t = 'shop';
+    if (!mid.some(n => n.t === 'elite')) this.pick(mid.filter(n => n.r >= 4)).t = 'elite';
+    all.filter(n => n.r === R - 1).forEach(n => { n.nx = ['boss']; });
+    nodes.boss = { id: 'boss', r: R, c: 1, nx: [], t: 'boss' };
+    this.s.map = nodes; this.s.at = null; this.s.row = -1; this.s.path = [];
+  },
+  avail() { const s = this.s; if (s.at == null) return Object.values(s.map).filter(n => n.r === 0).map(n => n.id); return s.map[s.at].nx; },
+  enter(id) {
+    const s = this.s, n = s.map[id]; if (s.scr !== 'map' || !this.avail().includes(id)) return false;
+    s.at = id; s.row = n.r; s.path.push(id); s.pend = null;
+    if (n.t === 'fight' || n.t === 'elite' || n.t === 'boss') this.startCombat(n.t);
+    else if (n.t === 'rest') s.scr = 'rest';
+    else if (n.t === 'chest') { const r = this.newRelic(); this.addRelic(r); s.scr = 'chest'; s.pend = { relic: r }; }
+    else if (n.t === 'shop') { this.genShop(); s.scr = 'shop'; }
+    else if (n.t === 'forge') { s.scr = 'forge'; s.pend = { runes: this.runeChoices(3), done: null }; }
+    else if (n.t === 'event') {
+      let pool = Object.keys(EVENTS).filter(e => !s.seen.includes(e)); if (!pool.length) { s.seen = []; pool = Object.keys(EVENTS); }
+      const ev = this.pick(pool); s.seen.push(ev); s.scr = 'event'; s.pend = { ev, res: null };
+    }
+    return true;
+  },
+  leave() { // 방을 나와 지도로
+    const s = this.s, n = s.map[s.at];
+    if (n && n.t === 'boss') {
+      if (s.act >= ACTS.length - 1) { s.scr = 'win'; return; }
+      s.act++; s.hp = Math.min(s.mhp, s.hp + Math.floor(s.mhp * 0.35)); this.genMap();
+    }
+    s.pend = null; s.scr = 'map';
+  },
+
+  // ── 카드 수치
+  cs(k) {
+    const d = CARDS[k.id], L = k.lv + (k.tmp || 0), s = Object.assign({ cost: d.c, hits: 1 }, d.b);
+    const merge = m => { for (const key in m) { if (typeof m[key] === 'number') s[key] = (s[key] || 0) + m[key]; else s[key] = m[key]; } };
+    if (d.u) for (const key in d.u) { const v = d.u[key]; s[key] = (s[key] || 0) + (Array.isArray(v) ? v[Math.max(0, Math.min(L, v.length - 1))] : v * L); }
+    if (k.lv >= 3 && k.br != null && d.br) merge(d.br[k.br][2]);
+    if (d.cond && this.c && this.condOn(k, d.cond.w)) { merge(d.cond.add); s.condOn = true; }
+    (k.ru || []).forEach(r => RUNES[r].ap(s, d));
+    if (this.s && this.has('silver') && k.lv >= 3 && d.t === 'atk' && s.dmg != null) s.dmg += 2;
+    if (s.cost < 0) s.cost = 0; if (s.selfDmg < 0) s.selfDmg = 0; if (s.dmg != null && s.dmg < 0) s.dmg = 0;
+    return s;
+  },
+  condOn(k, w) { // 내는 순서 조건
+    const c = this.c, q = c.seq;
+    return w === 'first' ? q.n === 0 : w === 'afterAtk' ? q.last === 'atk' : w === 'afterSkl' ? q.last === 'skl' : w === 'n3' ? q.n >= 2 : w === 'last' ? (c.hand.length === 1 && c.hand[0] === k) : false;
+  },
+  blkOf(k, s) { const d = CARDS[k.id]; return this.blkVal((s.blk || 0) + (d.bdyn && this.c ? d.bdyn(this, s, k) : 0)); },
+  needsT(k, s) { s = s || this.cs(k); return !s.aoe && !s.rnd && ((s.dmg != null && CARDS[k.id].t === 'atk') || !!s.heat || !!s.chill || !!s.crack || !!s.preheat); },
+  atkVal(k, s, t) {
+    const d = CARDS[k.id], p = this.c ? this.c.p : null;
+    let v = s.dmg + (d.dyn && this.c ? d.dyn(this, s, t, k) : 0) + (p ? p.st.str : 0);
+    if (p && p.st.chill > 0) v *= 0.75; if (t && t.st.crack > 0) v *= 1.5;
+    return Math.max(0, Math.floor(v));
+  },
+  blkVal(n) { return this.c ? Math.max(0, n + this.c.p.st.dex) : n; },
+  text(k, s) {
+    const d = CARDS[k.id]; s = s || this.cs(k); const L = [], all = s.aoe ? '모든 적에게 ' : '';
+    if (s.selfDmg > 0) L.push('체력 ' + s.selfDmg + ' 잃음');
+    if (s.selfHeat > 0) L.push('나에게 달굼 ' + s.selfHeat);
+    if (s.blk > 0 || d.bdyn) L.push('방어 ' + this.blkOf(k, s));
+    if (s.preheat) L.push(all + '달굼 ' + s.preheat);
+    if (s.dmg != null && d.t === 'atk') L.push((s.aoe ? '모든 적에게 ' : s.rnd ? '무작위 적에게 ' : '') + '피해 ' + this.atkVal(k, s, null) + (s.hits > 1 ? ' × ' + s.hits : ''));
+    if (s.pierce) L.push('방어 무시');
+    const st = []; if (s.heat) st.push('달굼 ' + s.heat); if (s.chill) st.push('냉기 ' + s.chill); if (s.crack) st.push('균열 ' + s.crack);
+    if (st.length) L.push((d.t !== 'atk' ? all : '') + st.join(', '));
+    if (d.x) L.push(d.x(s));
+    if (d.cond) L.push((s.condOn ? '<u>' : '') + COND[d.cond.w] + ' ' + d.cond.t + (s.condOn ? '</u>' : ''));
+    if (s.str) L.push('벼림 ' + s.str); if (s.dex) L.push('굳셈 ' + s.dex); if (s.thorn) L.push('가시 ' + s.thorn);
+    if (s.heal) L.push('체력 ' + s.heal + ' 회복'); if (s.en) L.push('기력 ' + s.en); if (s.draw) L.push('카드 ' + s.draw + '장 뽑음');
+    if (s.nextEn) L.push('다음 차례에 기력 ' + s.nextEn); if (s.nextDraw) L.push('다음 차례에 카드 ' + s.nextDraw + '장 더');
+    if (s.keep) L.push('다음 차례까지 방어 유지'); if (s.xpB) L.push('숙련 ' + s.xpB + ' 더'); if (s.echo) L.push('전투마다 처음엔 두 번 발동');
+    const kw = []; if (s.innate) kw.push('선천'); if (s.retain) kw.push('보존'); if (s.exh) kw.push('소멸');
+    return { lines: L, kw };
+  },
+
+  // ── 강화
+  need(lv) { return 3 + lv * 2; },
+  upCost(k) { return Math.max(1, k.lv + 2 - (this.has('chip') ? 1 : 0)); },
+  upgrade(k, free) {
+    if (k.lv >= MAXLV) return false;
+    if (!free) { const c = this.upCost(k); if (this.s.ember < c) return false; this.s.ember -= c; }
+    k.lv++; this.s.st.ups++; if (k.lv >= MAXLV) k.xp = 0; return true;
+  },
+  gainXp(k, n) {
+    if (k.lv >= MAXLV || k.copy) return;
+    k.xp += n;
+    while (k.lv < MAXLV && k.xp >= this.need(k.lv)) { k.xp -= this.need(k.lv); k.lv++; this.s.st.ups++; this.s.st.mast++; this.fx.push({ k: 'mast', u: k.u, id: k.id, lv: k.lv }); }
+    if (k.lv >= MAXLV) k.xp = 0;
+  },
+  needBranch() { return this.s.deck.find(k => k.lv >= 3 && k.br == null && CARDS[k.id].br) || null; },
+  setBranch(k, i) { k.br = i; },
+  slots(k) { return k.lv >= MAXLV ? 2 : 1; },
+  attachRune(k, idx) {
+    const id = this.s.runes[idx]; if (!id || !RUNES[id].ok(CARDS[k.id])) return false;
+    if (k.ru.includes(id)) return false;
+    if (k.ru.length >= this.slots(k)) k.ru.shift();
+    k.ru.push(id); this.s.runes.splice(idx, 1); return true;
+  },
+  randUp(n) {
+    const pool = this.shuffle(this.s.deck.filter(k => k.lv < MAXLV)).slice(0, n);
+    pool.forEach(k => this.upgrade(k, true));
+    return pool.length ? pool.map(k => CARDS[k.id].n).join(', ') + ' 카드가' : '더 올릴 카드가 없어 아무것도';
+  },
+  permUp(n) {
+    const pool = this.shuffle(this.c.hand.filter(k => k.lv < MAXLV && !k.copy && CARDS[k.id].r >= 0)).slice(0, n);
+    pool.forEach(k => { k.lv++; this.s.st.ups++; this.fx.push({ k: 'mast', u: k.u, id: k.id, lv: k.lv }); });
+  },
+  copyBest() {
+    const c = this.c, pool = c.hand.filter(k => CARDS[k.id].r >= 0); if (!pool.length || c.hand.length >= 10) return;
+    const best = pool.reduce((a, b) => b.lv + (b.tmp || 0) > a.lv + (a.tmp || 0) ? b : a);
+    c.hand.push(Object.assign({}, best, { u: ++this.s.uid, ru: best.ru.slice(), copy: true, echo: 0 }));
+  },
+
+  // ── 전투
+  startCombat(kind) {
+    const s = this.s, A = ACTS[s.act];
+    const grp = kind === 'boss' ? A.boss : kind === 'elite' ? this.pick(A.elite) : this.pick(s.row < 2 ? A.easy : A.norm);
+    const c = this.c = { kind, turn: 0, en: 0, hand: [], draw: [], disc: [], exh: [], flags: {}, seq: { n: 0, last: null },
+      p: { blk: 0, st: { str: 0, dex: 0, thorn: 0, heat: 0, chill: 0, crack: 0 }, pw: {}, keep: 0, nextEn: 0, nextDraw: 0, fresh: false },
+      es: grp.map((id, i) => { const d = ENEMIES[id], hp = Math.round(this.ri(d.hp[0], d.hp[1]) * A.hp); return { id, i, hp, mhp: hp, blk: 0, st: { str: 0, thorn: d.thorn || 0, heat: 0, chill: 0, crack: 0 }, mv: null, t: 0 }; }) };
+    s.deck.forEach(k => { k.tmp = 0; k.echo = 0; k.hold = 0; });
+    const pile = this.shuffle(s.deck.slice());
+    c.draw = pile.filter(k => !this.cs(k).innate).concat(pile.filter(k => this.cs(k).innate));
+    if (this.has('apron')) c.p.blk += 8; if (this.has('whet')) c.p.st.str += 1; if (this.has('mail')) c.p.st.thorn += 3;
+    s.scr = 'combat'; s.st.fights++; this.fx = [];
+    this.startTurn();
+  },
+  startTurn() {
+    const c = this.c, p = c.p; c.turn++; this.s.st.turns++;
+    if (c.turn > 1) { if (p.keep > 0) p.keep--; else if (!p.pw.keepBlk) p.blk = 0; }
+    if (p.st.heat > 0) { this.hurtP(p.st.heat, true); p.st.heat--; if (this.checkEnd()) return; }
+    c.en = 3 + (p.pw.turnEn || 0) + p.nextEn + (c.turn === 1 && this.has('bellows') ? 1 : 0) + (this.has('coal') ? 1 : 0); p.nextEn = 0;
+    const n = 5 + (p.pw.turnDraw || 0) + p.nextDraw + (c.turn === 1 && this.has('lantern') ? 2 : 0) + (this.has('bag') ? 1 : 0); p.nextDraw = 0;
+    c.flags.firstAtk = true; c.flags.qEn = true; c.flags.seal = true; c.seq = { n: 0, last: null };
+    if (p.pw.turnBlk) this.blockP(p.pw.turnBlk, true);
+    if (p.pw.turnHeat) c.es.forEach(e => { if (e.hp > 0) this.apply(e, 'heat', p.pw.turnHeat); });
+    this.draw(n);
+    c.es.forEach(e => { if (e.hp > 0) e.mv = ENEMIES[e.id].ai(e, e.t, this); });
+    this.checkEnd();
+  },
+  draw(n) {
+    const c = this.c;
+    for (let i = 0; i < n; i++) {
+      if (c.hand.length >= 10) break;
+      if (!c.draw.length) { if (!c.disc.length) break; c.draw = this.shuffle(c.disc.splice(0)); }
+      c.hand.push(c.draw.pop());
+    }
+  },
+  canPlay(k) { const c = this.c; if (!c || this.s.scr !== 'combat') return false; return this.cs(k).cost <= c.en; },
+  play(i, ti) {
+    const c = this.c; if (!c) return false; const k = c.hand[i]; if (!k || !this.canPlay(k)) return false;
+    const d = CARDS[k.id], s = this.cs(k); let tgt = null;
+    if (this.needsT(k, s)) { tgt = c.es[ti]; if (!tgt || tgt.hp <= 0) { const al = c.es.filter(e => e.hp > 0); if (al.length === 1) tgt = al[0]; else return false; } }
+    c.en -= s.cost; c.hand.splice(i, 1);
+    const reps = (s.echo && !k.echo) ? 2 : 1; if (s.echo) k.echo = 1;
+    for (let r = 0; r < reps; r++) this.resolve(k, d, s, tgt);
+    c.seq.n++; c.seq.last = d.t;
+    c.es.forEach(e => { const rg = ENEMIES[e.id].rage; if (rg && e.hp > 0 && c.seq.n > rg) { e.st.str += 1; this.fx.push({ k: 'rage', who: e.i }); } });
+    if (d.t !== 'pow') { if (s.exh) { c.exh.push(k); if (this.has('urn')) this.blockP(3, true); } else c.disc.push(k); }
+    if (d.r >= 0) this.gainXp(k, 1 + (c.p.pw.xp || 0) + (this.has('note') ? 1 : 0) + (s.xpB || 0));
+    if (this.has('seal') && k.lv >= MAXLV && c.flags.seal) { c.flags.seal = false; this.draw(1); }
+    this.checkEnd(); return true;
+  },
+  resolve(k, d, s, tgt) {
+    const c = this.c, p = c.p; let q = 0;
+    const alive = () => c.es.filter(e => e.hp > 0);
+    const tg = () => s.aoe ? alive() : (tgt && tgt.hp > 0 ? [tgt] : []);
+    if (s.selfDmg > 0) this.hurtP(s.selfDmg, true);
+    if (s.selfHeat > 0) p.st.heat += s.selfHeat;
+    if (s.blk > 0 || d.bdyn) this.blockP((s.blk || 0) + (d.bdyn ? d.bdyn(this, s, k) : 0));
+    if (s.preheat) tg().forEach(e => { q += this.apply(e, 'heat', s.preheat); });
+    const hit = new Set();
+    if (s.dmg != null && d.t === 'atk') {
+      for (let h = 0; h < s.hits; h++) {
+        const ts = s.aoe ? alive() : s.rnd ? (alive().length ? [this.pick(alive())] : []) : (tgt && tgt.hp > 0 ? [tgt] : []);
+        ts.forEach(e => { this.hitE(e, this.atkVal(k, s, e), s.pierce); hit.add(e); });
+      }
+      if (c.flags.firstAtk && this.has('flint')) hit.forEach(e => { q += this.apply(e, 'heat', 2); });
+      c.flags.firstAtk = false;
+    }
+    const sts = () => s.rnd ? [...hit].filter(e => e.hp > 0) : tg();
+    if (s.heat) sts().forEach(e => { q += this.apply(e, 'heat', s.heat); });
+    if (s.chill) sts().forEach(e => { q += this.apply(e, 'chill', s.chill); });
+    if (s.crack) sts().forEach(e => { q += this.apply(e, 'crack', s.crack); });
+    if (s.str) p.st.str += s.str; if (s.dex) p.st.dex += s.dex; if (s.thorn) p.st.thorn += s.thorn;
+    if (s.heal) this.heal(s.heal);
+    if (s.keep) p.keep = Math.max(p.keep, s.keep);
+    if (s.nextEn) p.nextEn += s.nextEn; if (s.nextDraw) p.nextDraw += s.nextDraw;
+    if (d.pw) { const m = d.pw(s); for (const key in m) p.pw[key] = (p.pw[key] || 0) + (m[key] || 0); }
+    if (s.en) c.en += s.en;
+    if (s.draw) this.draw(s.draw);
+    if (d.fx) d.fx(this, k, s, tgt, q);
+    if (q > 0 && d.r >= 0) this.gainXp(k, q);
+  },
+  apply(e, key, n) { // 담금질이 일어나면 1을 돌려줌
+    if (e.hp <= 0) return 0;
+    if (ENEMIES[e.id].immune === key) { this.fx.push({ k: 'immune', who: e.i }); return 0; }
+    if (key === 'chill' && this.has('icebag')) n += 1; if (key === 'crack' && this.has('bell')) n += 1;
+    e.st[key] += n; this.fx.push({ k: 'st', who: e.i, key, n });
+    if ((key === 'heat' && e.st.chill > 0) || (key === 'chill' && e.st.heat > 0)) return this.quench(e);
+    return 0;
+  },
+  quench(e) {
+    const c = this.c; let dmg = (e.st.heat + e.st.chill) * 2; if (this.has('trough')) dmg = Math.floor(dmg * 1.5);
+    e.st.heat = 0; e.st.chill = 0; e.st.crack += 1; this.s.st.quench++;
+    this.fx.push({ k: 'quench', who: e.i, n: dmg }); this.loseE(e, dmg);
+    if (this.has('wick') && c.flags.qEn) { c.flags.qEn = false; c.en += 1; }
+    return 1;
+  },
+  hitE(e, v, pierce) {
+    if (e.hp <= 0) return; let d = Math.max(0, v - (ENEMIES[e.id].armor || 0));
+    if (!pierce) { const b = Math.min(e.blk, d); e.blk -= b; d -= b; }
+    if (d > 0) this.loseE(e, d); else this.fx.push({ k: 'blocked', who: e.i });
+    if (e.st.thorn > 0) this.hurtP(e.st.thorn);
+  },
+  loseE(e, d) { e.hp = Math.max(0, e.hp - d); this.fx.push({ k: 'dmg', who: e.i, n: d }); if (e.hp <= 0) { e.blk = 0; this.fx.push({ k: 'die', who: e.i }); } },
+  hurtP(v, pierce) {
+    const p = this.c.p; let d = v;
+    if (!pierce) { const b = Math.min(p.blk, d); p.blk -= b; d -= b; }
+    if (d > 0) { this.s.hp = Math.max(0, this.s.hp - d); this.fx.push({ k: 'dmg', who: 'p', n: d }); } else this.fx.push({ k: 'blocked', who: 'p' });
+  },
+  blockP(n, raw) { const p = this.c.p, v = raw ? n : Math.max(0, n + p.st.dex); p.blk += v; this.fx.push({ k: 'blk', who: 'p', n: v }); },
+  heal(n) { const s = this.s, b = s.hp; s.hp = Math.min(s.mhp, s.hp + n); if (s.hp > b) this.fx.push({ k: 'heal', who: 'p', n: s.hp - b }); },
+  enemyDmg(e, base) { let v = base * ACTS[this.s.act].dmg + e.st.str; if (e.st.chill > 0) v *= 0.75; if (this.c.p.st.crack > 0) v *= 1.5; return Math.max(0, Math.floor(v)); },
+  endTurn() {
+    const c = this.c; if (!c || this.s.scr !== 'combat') return; const p = c.p;
+    if (this.has('tongs') && c.en > 0) this.blockP(3 * c.en, true);
+    const keep = []; c.hand.forEach(k => { if (this.cs(k).retain) { k.hold = (k.hold || 0) + 1; keep.push(k); } else c.disc.push(k); }); c.hand = keep;
+    if (p.st.chill > 0) p.st.chill--;
+    p.fresh = false;
+    for (const e of c.es) {
+      if (e.hp <= 0) continue;
+      e.blk = 0;
+      if (e.st.heat > 0) { this.loseE(e, e.st.heat); if (!p.pw.noDecay) e.st.heat--; if (e.hp <= 0) continue; }
+      this.enemyAct(e, e.mv || {}); e.t++;
+      if (e.st.chill > 0) e.st.chill--; if (e.st.crack > 0) e.st.crack--;
+      if (this.s.hp <= 0) break;
+    }
+    if (!p.fresh && p.st.crack > 0) p.st.crack--;
+    if (this.checkEnd()) return;
+    this.startTurn();
+  },
+  enemyAct(e, m) {
+    const c = this.c, p = c.p, grp = m.all ? c.es.filter(x => x.hp > 0) : [e];
+    this.fx.push({ k: 'eact', who: e.i });
+    if (m.blk) e.blk += m.blk;
+    if (m.str) grp.forEach(x => { x.st.str += m.str; });
+    if (m.heal) grp.forEach(x => { x.hp = Math.min(x.mhp, x.hp + m.heal); });
+    if (m.dmg != null) {
+      const n = m.hits || 1;
+      for (let h = 0; h < n; h++) { if (this.s.hp <= 0 || e.hp <= 0) break; this.hurtP(this.enemyDmg(e, m.dmg)); if (p.st.thorn > 0) this.loseE(e, p.st.thorn); }
+    }
+    if (m.heat) p.st.heat += m.heat; if (m.chill) p.st.chill += m.chill; if (m.crack) { p.st.crack += m.crack; p.fresh = true; }
+    if (m.slag) for (let i = 0; i < m.slag; i++) c.disc.push({ id: 'slag', u: ++this.s.uid, lv: 0, br: null, ru: [], xp: 0, copy: true });
+  },
+  intent(e) { // 화면에 보여 줄 적의 다음 행동
+    const m = e.mv || {}; const o = { hits: m.hits || 1, tags: [] };
+    if (m.dmg != null) o.dmg = this.enemyDmg(e, m.dmg);
+    if (m.blk) o.tags.push('blk'); if (m.str || m.heal) o.tags.push('buff'); if (m.heat || m.chill || m.crack || m.slag) o.tags.push('debuff');
+    o.m = m; return o;
+  },
+  checkEnd() {
+    const c = this.c, s = this.s; if (!c) return true;
+    if (s.hp <= 0) { s.scr = 'dead'; return true; }
+    if (c.es.every(e => e.hp <= 0)) { this.win(); return true; }
+    return false;
+  },
+  win() {
+    const s = this.s, kind = this.c.kind;
+    s.deck.forEach(k => { k.tmp = 0; k.echo = 0; k.hold = 0; });
+    if (this.has('herb')) s.hp = Math.min(s.mhp, s.hp + 4);
+    const em = (kind === 'boss' ? 12 : kind === 'elite' ? 7 : this.ri(3, 4)) + (this.has('shoe') ? 2 : 0) + (this.has('heartstone') ? 3 : 0);
+    const gold = kind === 'boss' ? this.ri(90, 110) : kind === 'elite' ? this.ri(35, 45) : this.ri(14, 22);
+    s.ember += em; s.gold += gold;
+    const pend = { kind, ember: em, gold, cards: this.cardChoices(3, kind === 'boss'), relic: null, rune: null, boss: null };
+    if (kind === 'elite') { pend.relic = this.newRelic(); this.addRelic(pend.relic); pend.rune = this.runeChoices(1)[0]; s.runes.push(pend.rune); }
+    else if (kind === 'fight' && this.rnd() < 0.18) { pend.rune = this.runeChoices(1)[0]; s.runes.push(pend.rune); }
+    if (kind === 'boss' && s.act < ACTS.length - 1) pend.boss = this.shuffle(Object.keys(RELICS).filter(r => RELICS[r].boss && !this.has(r))).slice(0, 3);
+    s.pend = pend; s.scr = 'reward'; this.c = null;
+  },
+
+  // ── 보상·방
+  cardChoices(n, boss) {
+    const out = [], ids = Object.keys(CARDS).filter(id => CARDS[id].r >= 1);
+    while (out.length < n) {
+      const x = this.rnd(), r = boss ? (x < 0.5 ? 3 : 2) : (x < 0.6 ? 1 : x < 0.92 ? 2 : 3);
+      const id = this.pick(ids.filter(i => CARDS[i].r === r)); if (out.some(o => o.id === id)) continue;
+      out.push({ id, lv: this.has('mold') ? 1 : 0 });
+    }
+    return out;
+  },
+  takeCard(i) { const p = this.s.pend; if (!p || !p.cards) return; const o = p.cards[i]; this.s.deck.push(this.mk(o.id, o.lv)); p.cards = null; },
+  skipCard() { if (this.s.pend) this.s.pend.cards = null; },
+  takeBoss(i) { const p = this.s.pend; if (!p || !p.boss) return; this.addRelic(p.boss[i]); p.boss = null; },
+  runeChoices(n) { const out = [], ids = Object.keys(RUNES); while (out.length < n) { const id = this.wpick(ids, i => RUNES[i].w); if (!out.includes(id)) out.push(id); } return out; },
+  newRelic() { const pool = Object.keys(RELICS).filter(r => !RELICS[r].boss && !this.has(r)); return pool.length ? this.pick(pool) : 'weight'; },
+  addRelic(id) {
+    const s = this.s; s.relics.push(id);
+    if (id === 'weight') { s.mhp += 10; s.hp += 10; }
+    if (id === 'kinganvil') s.deck.forEach(k => { if (k.lv < MAXLV) this.upgrade(k, true); });
+  },
+  rest(opt) {
+    const s = this.s; if (s.scr !== 'rest') return;
+    if (opt === 'heal') { if (this.has('coal')) return; s.hp = Math.min(s.mhp, s.hp + Math.floor(s.mhp * 0.3)); } else s.ember += 6;
+    this.leave();
+  },
+  forgeDo(opt, i) { // rune i / up
+    const s = this.s, p = s.pend; if (s.scr !== 'forge' || p.done) return;
+    if (opt === 'rune') { s.runes.push(p.runes[i]); p.done = RUNES[p.runes[i]].n + ' 각인을 얻었다. 덱에서 카드에 새길 수 있다.'; }
+    else if (opt === 'up') p.done = this.randUp(3) + ' 강화되었다.';
+  },
+  applyPick(mode, k) {
+    const s = this.s, d = CARDS[k.id]; let msg = '';
+    if (mode === 'remove') { s.deck.splice(s.deck.indexOf(k), 1); msg = d.n + ' 카드를 덱에서 없앴다.'; }
+    else if (mode === 'dup') { const n = this.mk(k.id, k.lv); n.br = k.br; n.ru = k.ru.slice(); s.deck.push(n); msg = d.n + ' 카드를 하나 더 찍어 냈다.'; }
+    else if (mode === 'up2') { this.upgrade(k, true); this.upgrade(k, true); msg = d.n + ' 카드가 +' + k.lv + ' 이 되었다.'; }
+    else if (mode === 'shoprm') { if (s.gold < s.rmCost) return ''; s.gold -= s.rmCost; s.rmCost += 25; s.deck.splice(s.deck.indexOf(k), 1); if (s.pend) s.pend.rm = false; return d.n + ' 카드를 없앴다.'; }
+    if (s.pend) { if (s.scr === 'forge') s.pend.done = msg; else s.pend.res = msg; }
+    return msg;
+  },
+  eventDo(i) {
+    const s = this.s, p = s.pend, o = EVENTS[p.ev].o[i]; if (p.res || (o[3] && !o[3](this))) return null;
+    const r = o[2](this); if (typeof r === 'string') { p.res = r; return null; } return r;
+  },
+  genShop() {
+    const s = this.s, price = r => Math.round([0, 45, 70, 110][r] * (0.9 + this.rnd() * 0.2));
+    const relics = this.shuffle(Object.keys(RELICS).filter(r => !RELICS[r].boss && !this.has(r))).slice(0, 2);
+    s.pend = { cards: this.cardChoices(3).map(o => ({ id: o.id, lv: o.lv, p: price(CARDS[o.id].r) })),
+      relics: relics.map(id => ({ id, p: this.ri(120, 150) })), runes: this.runeChoices(2).map(id => ({ id, p: RUNES[id].w === 1 ? 95 : 55 })),
+      ember: { n: 4, p: 40 }, rm: true };
+  },
+  buy(kind, i) {
+    const s = this.s, p = s.pend; if (s.scr !== 'shop') return false;
+    if (kind === 'ember') { if (!p.ember || s.gold < p.ember.p) return false; s.gold -= p.ember.p; s.ember += p.ember.n; p.ember = null; return true; }
+    const it = p[kind][i]; if (!it || it.sold || s.gold < it.p) return false;
+    s.gold -= it.p; it.sold = true;
+    if (kind === 'cards') s.deck.push(this.mk(it.id, it.lv)); else if (kind === 'relics') this.addRelic(it.id); else if (kind === 'runes') s.runes.push(it.id);
+    return true;
+  },
+};
+if (typeof module !== 'undefined') module.exports = G;
+
+;
+'use strict';
+// 담금질 - 화면 (흑백 문서 모양. 그림과 색은 쓰지 않고 글과 표로만 보여 준다)
+const NODE = { fight: ['xhammer', '전투'], elite: ['skull', '정예'], rest: ['campfire', '모닥불'], shop: ['coin', '상점'], event: ['sign', '사건'], forge: ['anvil', '대장간'], chest: ['chest', '보물'], boss: ['crown', '우두머리'] };
+const STAT = { heat: '달굼', chill: '냉기', crack: '균열', str: '벼림', dex: '굳셈', thorn: '가시' };
+const PWS = { turnHeat: ['불가마', '내 차례마다 모든 적에게 달굼'], turnBlk: ['단단한 마음', '내 차례마다 방어'], xp: ['장인 정신', '숙련을 더 얻음'], turnEn: ['용광로의 심장', '내 차례마다 기력'], turnDraw: ['더 뽑기', '내 차례마다 카드를 더 뽑음'], noDecay: ['꺼지지 않는 불', '적의 달굼이 줄지 않음'], keepBlk: ['강철 의지', '방어가 사라지지 않음'] };
+const PASS = { armor: n => ['껍데기 ' + n, '타격 한 번마다 피해가 ' + n + ' 줄어든다. 달굼과 담금질 피해는 그대로 들어간다.'], immune: n => [(n === 'heat' ? '달굼' : '냉기') + ' 면역', (n === 'heat' ? '달굼' : '냉기') + '이 걸리지 않는다.'], rage: n => ['성미 ' + n, '한 차례에 카드를 ' + n + '장 넘게 내면 낼 때마다 벼림이 1 오른다.'] };
+const HELP = [
+  ['조작', '카드를 누르면 고른 상태가 된다. 한 번 더 누르거나 상대를 누르면 낸다. 어디서든 카드를 길게 누르면 그 카드의 용어 풀이가 나온다.'],
+  ['강화', '불씨를 써서 카드를 +5까지 올린다. 덱에서 카드를 누르면 된다. +3에서 두 갈래 중 하나를 고르고, +5가 되면 각인 자리가 하나 더 생긴다.'],
+  ['숙련', '카드를 낼 때마다 쌓인다. 다 차면 그 자리에서 영구히 +1 강화된다. 카드 아래 가는 줄이 숙련이다.'],
+  ['각인', '카드에 새기는 영구 효과. 덱에서 카드를 눌러 새긴다.'],
+  ['순서 조건', '첫 수, 공격 뒤, 기술 뒤, 셋째 수부터, 마지막 패. 내는 순서가 맞으면 덤이 붙는다. 조건이 맞은 카드는 테두리가 검게 바뀌고 조건 글에 밑줄이 그어진다.'],
+  ['달굼', '차례가 시작할 때 수치만큼 피해를 받고 1 줄어든다.'],
+  ['냉기', '주는 피해가 4분의 1 줄어든다. 차례마다 1 줄어든다.'],
+  ['담금질', '달굼과 냉기가 한 상대에게서 만나면 터진다. 두 수치를 합한 값의 두 배만큼 피해를 주고 균열 1을 건다. 일으킨 카드는 숙련을 1 더 얻는다.'],
+  ['균열', '받는 공격 피해가 절반 더 커진다. 차례마다 1 줄어든다.'],
+  ['벼림', '공격 피해가 수치만큼 커진다.'], ['굳셈', '카드로 얻는 방어가 수치만큼 커진다.'], ['가시', '공격을 받을 때마다 수치만큼 되돌려 준다.'],
+  ['상대의 특성', '껍데기는 타격마다 피해를 깎고, 면역은 달굼이나 냉기를 막고, 성미는 카드를 많이 내면 상대가 강해진다. 눌러서 확인한다.'],
+  ['선천', '전투 첫 손패에 들어온다.'], ['보존', '차례가 끝나도 손에 남는다.'], ['소멸', '내면 이번 전투에서 사라진다.'],
+];
+// 카드 글에 나오는 용어 풀이. 셋째 칸이 있으면 그 함수로 나오는지 판정한다.
+const hp = n => HELP.find(h => h[0] === n)[1];
+const GLOSS = [
+  ['달굼', hp('달굼') + ' 방어로 막을 수 없다.'], ['냉기', hp('냉기')],
+  ['담금질', hp('담금질'), t => t.includes('담금질') || (t.includes('달굼') && t.includes('냉기'))],
+  ['균열', hp('균열')], ['벼림', hp('벼림')], ['굳셈', hp('굳셈')], ['가시', hp('가시')],
+  ['방어 무시', '상대의 방어를 깎지 않고 체력에 바로 들어간다.'],
+  ['첫 수', '이번 차례에 처음 내는 카드일 때 붙는다.'], ['공격 뒤', '이번 차례에 바로 앞서 낸 카드가 공격일 때 붙는다.'], ['기술 뒤', '이번 차례에 바로 앞서 낸 카드가 기술일 때 붙는다.'],
+  ['셋째 수부터', '이번 차례에 카드를 두 장 낸 뒤부터 붙는다.'], ['마지막 패', '손에 남은 카드가 이 카드 하나뿐일 때 붙는다.'],
+  ['숙련', hp('숙련')], ['선천', hp('선천')], ['보존', hp('보존')], ['소멸', hp('소멸')],
+];
+const KEY = 'damgeumjil.run', MKEY = 'damgeumjil.meta';
+const PICKT = { remove: '없앨 카드를 고른다', dup: '복제할 카드를 고른다', up2: '+2 할 카드를 고른다', shoprm: '없앨 카드를 고른다' };
+const tmpCard = o => ({ id: o.id, lv: o.lv || 0, br: null, ru: [], xp: 0, u: 0, copy: true });
+const tag = (t, m, c) => '<span class="tag ' + (c || '') + '"' + (m ? ' data-act="tip" data-m="' + m + '"' : '') + '>' + t + '</span>';
+
+const UI = {
+  sel: -1, modal: null, meta: { runs: 0, wins: 0 }, app: null, fxl: null,
+
+  init() {
+    this.app = document.getElementById('app'); this.fxl = document.getElementById('fx');
+    try { this.meta = Object.assign(this.meta, JSON.parse(localStorage.getItem(MKEY) || '{}')); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+    this.app.addEventListener('click', e => { if (this._lp) { this._lp = false; return; } const el = e.target.closest('[data-act]'); if (el && !el.disabled) this.act(el.dataset.act, el); });
+    // 카드를 길게 누르면 용어 풀이 창을 연다
+    let lp = null; const cancel = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+    this.app.addEventListener('pointerdown', e => {
+      cancel(); const el = e.target.closest('.card[data-ci]'); if (!el) return; const k = this._cards[+el.dataset.ci];
+      lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => {
+        lp = null; if (!k || this.app.querySelector('.pickbr') || (this.modal && this.modal.t === 'term')) return;
+        this._lp = true; this.modal = { t: 'term', k, back: this.modal }; this.render();
+      }, 450) };
+    });
+    this.app.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) cancel(); });
+    const up = () => { cancel(); if (this._lp) setTimeout(() => { this._lp = false; }, 80); };
+    this.app.addEventListener('pointerup', up); this.app.addEventListener('pointercancel', up);
+    this.app.addEventListener('scroll', cancel, true);
+    this.app.addEventListener('contextmenu', e => { if (e.target.closest('.card')) e.preventDefault(); });
+    this.render();
+  },
+  hasSave() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } },
+  save() {
+    try {
+      if (G.s && G.s.scr !== 'dead' && G.s.scr !== 'win') localStorage.setItem(KEY, JSON.stringify(G.s)); else localStorage.removeItem(KEY);
+      localStorage.setItem(MKEY, JSON.stringify(this.meta));
+    } catch (e) { /* 무시 */ }
+  },
+  load() { const s = JSON.parse(localStorage.getItem(KEY)); G.s = s; G.c = null; G.fx = []; if (s.scr === 'combat') G.startCombat(s.map[s.at].t); },
+  refresh() { this.save(); this.render(); this.playFx(); },
+  card(u) { return G.s.deck.find(k => k.u === +u); },
+  toast(msg) {
+    const t = document.getElementById('toast'); t.textContent = msg; t.className = 'show';
+    clearTimeout(this._tt); this._tt = setTimeout(() => { t.className = ''; }, 2000);
+  },
+
+  // ── 입력
+  act(a, el) {
+    const s = G.s, d = el.dataset;
+    switch (a) {
+      case 'noop': return;
+      case 'new': G.newRun((Date.now() % 2147483000) + 1); this.meta.runs++; this.sel = -1; this.modal = null; break;
+      case 'cont': this.load(); this.sel = -1; break;
+      case 'title': G.s = null; G.c = null; this.modal = null; break;
+      case 'help': this.modal = { t: 'help' }; break;
+      case 'term': { const k = G.c && G.c.hand[this.sel]; if (!k) return; this.modal = { t: 'term', k }; break; }
+      case 'close': this.modal = this.modal && this.modal.back ? this.modal.back : null; break;
+      case 'enter': G.enter(d.id); this.sel = -1; break;
+      case 'hc': {
+        const i = +d.i, k = G.c && G.c.hand[i]; if (!k) return;
+        if (this.sel !== i) { this.sel = i; break; }
+        if (G.canPlay(k) && (!G.needsT(k) || G.c.es.filter(e => e.hp > 0).length === 1)) G.play(i, -1);
+        this.sel = -1; break;
+      }
+      case 'target': { const k = G.c && G.c.hand[this.sel]; if (k && G.needsT(k) && G.canPlay(k)) { G.play(this.sel, +d.i); this.sel = -1; } else return; break; }
+      case 'end': this.sel = -1; G.endTurn(); break;
+      case 'deck': this.modal = { t: 'deck' }; break;
+      case 'card': this.modal = { t: 'card', u: +d.u, back: { t: 'deck' } }; break;
+      case 'up': { const k = this.card(d.u); if (G.upgrade(k)) this.toast(CARDS[k.id].n + ' +' + k.lv); break; }
+      case 'br': G.setBranch(this.card(d.u), +d.i); break;
+      case 'rune': { const k = this.card(d.u); if (G.attachRune(k, +d.i)) this.toast('각인을 새겼다'); break; }
+      case 'pile': this.modal = { t: 'pile', p: d.p }; break;
+      case 'tip': this.toast(d.m); return;
+      case 'relic': this.toast(RELICS[d.id].n + ': ' + RELICS[d.id].d); return;
+      case 'insp': this.modal = { t: 'insp', kind: d.kind, i: +d.i }; break;
+      case 'take': G.takeCard(+d.i); this.modal = null; break;
+      case 'skip': G.skipCard(); break;
+      case 'boss': G.takeBoss(+d.i); break;
+      case 'leave': G.leave(); this.modal = null; break;
+      case 'rest': G.rest(d.o); break;
+      case 'forge': if (d.o === 'rm') this.modal = { t: 'pick', mode: 'remove' }; else G.forgeDo(d.o, +d.i); break;
+      case 'ev': { const r = G.eventDo(+d.i); if (r && r.pick) this.modal = { t: 'pick', mode: r.pick }; break; }
+      case 'pick': { const m = G.applyPick(this.modal.mode, this.card(d.u)); this.modal = null; if (m) this.toast(m); break; }
+      case 'buy': if (G.buy(d.kind, +d.i)) { this.modal = null; this.toast('샀다'); } else this.toast('은전이 모자란다'); break;
+      case 'shoprm': if (s.gold >= s.rmCost) this.modal = { t: 'pick', mode: 'shoprm' }; else this.toast('은전이 모자란다'); break;
+    }
+    this.refresh();
+  },
+
+  // ── 조각
+  hpbar(hp, mhp, pre) { return '<div class="hp">' + (pre || '') + '<div class="track"><i style="width:' + Math.max(0, hp / mhp * 100) + '%"></i></div><span>' + hp + ' / ' + mhp + '</span></div>'; },
+  sts(st) { return Object.keys(STAT).filter(k => st[k] > 0).map(k => { const h = HELP.find(x => x[0] === STAT[k]); return tag(STAT[k] + ' ' + st[k], STAT[k] + ': ' + (h ? h[1] : '')); }).join(''); },
+  pws(pw) { return Object.keys(PWS).filter(k => pw[k] > 0).map(k => tag(PWS[k][0] + (pw[k] > 1 ? ' ' + pw[k] : ''), PWS[k][0] + ': ' + PWS[k][1])).join(''); },
+  pass(d) { return Object.keys(PASS).filter(k => d[k]).map(k => { const x = PASS[k](d[k]); return tag(x[0], x[0] + ': ' + x[1], 'line'); }).join(''); },
+  cardH(k, o) {
+    o = o || {}; const d = CARDS[k.id], s = G.cs(k), tx = G.text(k, s), lv = k.lv + (k.tmp || 0);
+    const sub = TYPE[d.t] + (d.r >= 2 ? ' · ' + RARITY[d.r] : '') + (k.lv >= 3 && k.br != null && d.br ? ' · ' + d.br[k.br][0] : '');
+    const ru = (k.ru || []).map(r => '<span class="tag">' + RUNES[r].n + '</span>').join('');
+    const ci = this._cards.push(k) - 1;
+    return '<div class="card' + (k.lv >= MAXLV ? ' max' : '') + (s.condOn ? ' condon' : '') + ' ' + (o.cls || '') + '" data-ci="' + ci + '" ' + (o.attr || '') + '><div class="c1"><span class="cost">' + s.cost + '</span><span class="nm">' + d.n + '</span>' + (lv ? '<span class="lvb">+' + lv + '</span>' : '') + (o.extra || '') + '</div>' +
+      '<div class="tx">' + tx.lines.join(' · ') + (tx.kw.length ? ' <b class="kw">' + tx.kw.join(' · ') + '</b>' : '') + '</div><div class="c3"><span class="ty">' + sub + '</span>' + ru + '</div>' +
+      (d.r >= 0 && k.lv < MAXLV && !k.copy ? '<div class="xp"><i style="width:' + Math.min(100, k.xp / G.need(k.lv) * 100) + '%"></i></div>' : '') + '</div>';
+  },
+  terms(k) {
+    const t = G.text(k, G.cs(k)), txt = (t.lines.join(' ') + ' ' + t.kw.join(' ') + ' ' + (k.ru || []).map(r => RUNES[r].d).join(' ')).replace(/<[^>]+>/g, '');
+    return GLOSS.filter(g => g[2] ? g[2](txt) : txt.includes(g[0]));
+  },
+  termH(k) { const a = this.terms(k); return a.length ? '<h4>용어</h4><dl class="help gl">' + a.map(g => '<dt>' + g[0] + '</dt><dd>' + g[1] + '</dd>').join('') + '</dl>' : ''; },
+  runeH(r, extra, pre) { return '<div class="row"><div><b>' + (pre || '') + RUNES[r].n + '</b><span>' + RUNES[r].d + '</span></div>' + (extra || '') + '</div>'; },
+  opt(act, attr, title, desc, dis, extra) { return '<button class="row" data-act="' + act + '" ' + attr + (dis ? ' disabled' : '') + '><div><b>' + title + '</b><span>' + desc + '</span></div>' + (extra || '') + '</button>'; },
+  brInfo(d, label, only) { return '<div class="note"><p>' + label + '</p>' + d.br.filter((x, i) => only == null || i === only).map(x => '<div><b>' + x[0] + '</b> ' + x[1] + '</div>').join('') + '</div>'; },
+
+  // ── 그리기
+  render() {
+    const s = G.s; let h; this._cards = [];
+    const live = s && s.scr !== 'combat' && s.scr !== 'dead' && s.scr !== 'win', nb = live && G.needBranch();
+    if (!s) h = this.title(); else h = this.top() + this['scr_' + s.scr]();
+    if (nb) h += this.branchModal(nb); else if (this.modal) h += this.modalH();
+    const keep = id => { const el = this.app.querySelector(id); return el ? el.scrollTop : 0; };
+    const mk = nb ? 'br' : this.modal ? this.modal.t + (this.modal.u || '') : '', st = mk && mk === this._mk ? keep('.panel') : 0, hs = keep('#hand');
+    const sk = s ? s.scr + (mk ? '+' : '') : ''; if (sk !== this._sk && this.fxl) this.fxl.textContent = ''; this._sk = sk;
+    this._mk = mk; this.app.innerHTML = h;
+    const p = this.app.querySelector('.panel'); if (p) p.scrollTop = st;
+    const hd = this.app.querySelector('#hand'); if (hd) hd.scrollTop = hs;
+  },
+  title() {
+    const m = this.meta;
+    return '<section class="page title"><div class="picon">' + glyph('anvil') + '</div><h1>담금질</h1><p class="sub">벼릴수록 강해지는 덱빌딩</p><div class="stack"><button class="btn go" data-act="new">새 여정</button>' +
+      (this.hasSave() ? '<button class="btn" data-act="cont">이어하기</button>' : '') + '<button class="btn" data-act="help">도움말</button></div><p class="sub sm">여정 ' + m.runs + ' · 완주 ' + m.wins + '</p></section>';
+  },
+  top() {
+    const s = G.s, A = ACTS[s.act], out = s.scr !== 'combat';
+    const note = out && (s.runes.length || s.deck.some(k => k.lv < MAXLV && G.upCost(k) <= s.ember));
+    return '<header class="top">' + (out ? '<div class="crumb">담금질 / ' + A.sub + ' / ' + A.n + '</div>' : '') + '<div class="props"><span>체력 <b>' + s.hp + '</b>/' + s.mhp + '</span><span>은전 <b>' + s.gold + '</b></span><span>불씨 <b>' + s.ember + '</b></span><span class="sp"></span>' +
+      '<button class="lk" data-act="help">도움말</button><button class="lk' + (note ? ' note' : '') + '" data-act="deck">덱 ' + s.deck.length + '</button></div>' +
+      (s.relics.length ? '<div class="relics">' + s.relics.map(r => '<button class="tag" data-act="relic" data-id="' + r + '">' + RELICS[r].n + '</button>').join('') + '</div>' : '') + '</header>';
+  },
+  scr_map() {
+    const s = G.s, av = G.avail(), X = c => 60 + c * 90, Y = r => 372 - r * 46; let ed = '', nd = '';
+    Object.values(s.map).forEach(n => n.nx.forEach(id => { const m = s.map[id], on = s.path.includes(n.id) && s.path.includes(id);
+      ed += '<line x1="' + X(n.c) + '" y1="' + Y(n.r) + '" x2="' + X(m.c) + '" y2="' + Y(m.r) + '" class="' + (on ? 'on' : '') + '"/>'; }));
+    Object.values(s.map).forEach(n => {
+      const st = av.includes(n.id) ? 'av' : s.path.includes(n.id) ? 'done' : '', big = n.t === 'boss', r = big ? 22 : 16, o = big ? 13 : 10;
+      nd += '<g class="nd ' + st + '"' + (st === 'av' ? ' data-act="enter" data-id="' + n.id + '"' : '') + '><circle cx="' + X(n.c) + '" cy="' + Y(n.r) + '" r="' + r + '"/><g transform="translate(' + (X(n.c) - o) + ' ' + (Y(n.r) - o) + ') scale(' + (big ? 1.08 : 0.83) + ')">' + GLYPH[NODE[n.t][0]] + '</g></g>';
+    });
+    return '<section class="page map"><h2>' + ACTS[s.act].n + '</h2><p class="sub">검게 칠해진 곳 가운데 갈 곳을 고른다</p><svg class="mapsvg" viewBox="0 0 300 410">' + ed + nd + '</svg>' +
+      '<div class="legend">' + Object.keys(NODE).map(k => '<span>' + glyph(NODE[k][0]) + NODE[k][1] + '</span>').join('') + '</div></section>';
+  },
+  intent(e) {
+    const it = G.intent(e), m = it.m, a = [];
+    if (it.dmg != null) a.push('공격 ' + it.dmg + (it.hits > 1 ? '×' + it.hits : ''));
+    if (m.blk) a.push('방어 ' + m.blk); if (m.str) a.push('벼림 +' + m.str); if (m.heal) a.push('회복 ' + m.heal);
+    ['heat', 'chill', 'crack'].forEach(k => { if (m[k]) a.push(STAT[k] + ' ' + m[k]); });
+    if (m.slag) a.push('쇠찌꺼기 ' + m.slag);
+    return a.join(' · ');
+  },
+  scr_combat() {
+    const c = G.c, s = G.s, p = c.p, sel = c.hand[this.sel], selT = sel && G.needsT(sel) && G.canPlay(sel), nAlive = c.es.filter(e => e.hp > 0).length;
+    const es = c.es.map(e => {
+      const d = ENEMIES[e.id]; if (e.hp <= 0) return '<div class="enemy dead" data-i="' + e.i + '"><div class="e1"><b>' + d.n + '</b><span class="next">쓰러짐</span></div></div>';
+      return '<div class="enemy' + (selT ? ' tgt' : '') + '" data-act="target" data-i="' + e.i + '"><div class="e1"><b>' + d.n + '</b><span class="next">다음 ' + this.intent(e) + '</span></div>' + this.hpbar(e.hp, e.mhp) +
+        '<div class="tags">' + (e.blk ? tag('방어 ' + e.blk, '', 'fill') : '') + this.pass(d) + this.sts(e.st) + '</div></div>';
+    }).join('');
+    const hand = c.hand.map((k, i) => this.cardH(k, { cls: 'hc' + (i === this.sel ? ' sel' : '') + (G.canPlay(k) ? '' : ' no'), attr: 'data-act="hc" data-i="' + i + '"' })).join('');
+    let dots = ''; for (let i = 0; i < Math.max(3, c.en); i++) dots += '<i class="' + (i < c.en ? 'on' : '') + '"></i>';
+    const hint = !sel ? '카드를 눌러 고른다' : !G.canPlay(sel) ? '기력이 모자란다' : selT && nAlive > 1 ? '낼 상대를 누른다' : '한 번 더 누르면 낸다';
+    return '<section class="page combat"><div class="enemies">' + es + '</div><div class="me">' + this.hpbar(s.hp, s.mhp, '<b>나</b>') + '<div class="tags">' + (p.blk ? tag('방어 ' + p.blk, '', 'fill') : '') + this.sts(p.st) + this.pws(p.pw) + '</div></div>' +
+      '<div class="bar"><span class="energy">기력 <span class="dots">' + dots + '</span> <b>' + c.en + '</b></span><span class="sp"></span><button class="lk" data-act="pile" data-p="draw">뽑을 더미 ' + c.draw.length + '</button><button class="lk" data-act="pile" data-p="disc">버린 더미 ' + c.disc.length + '</button></div>' +
+      '<div class="handhd"><h4>손패 ' + c.hand.length + '장</h4><span class="hint">' + hint + '</span>' + (sel && this.terms(sel).length ? '<button class="lk" data-act="term">용어</button>' : '') + '</div><div class="hand" id="hand">' + hand + '</div><button class="btn go end" data-act="end">차례 끝</button></section>';
+  },
+  scr_reward() {
+    const s = G.s, p = s.pend;
+    let h = '<section class="page"><h2>' + (p.kind === 'boss' ? '우두머리를 쓰러뜨렸다' : p.kind === 'elite' ? '정예를 쓰러뜨렸다' : '이겼다') + '</h2><p class="sub">불씨 +' + p.ember + ' · 은전 +' + p.gold + '</p>';
+    if (p.relic) h += '<div class="row"><div><b>연장 · ' + RELICS[p.relic].n + '</b><span>' + RELICS[p.relic].d + '</span></div></div>';
+    if (p.rune) h += this.runeH(p.rune, '', '각인 · ');
+    if (p.boss) h += '<h4>우두머리 연장을 하나 고른다</h4><div class="stack">' + p.boss.map((r, i) => this.opt('boss', 'data-i="' + i + '"', RELICS[r].n, RELICS[r].d)).join('') + '</div>';
+    else if (p.cards) h += '<h4>카드를 한 장 고른다</h4><div class="stack">' + p.cards.map((o, i) => this.cardH(tmpCard(o), { attr: 'data-act="insp" data-kind="reward" data-i="' + i + '"' })).join('') + '</div><button class="btn" data-act="skip">고르지 않는다</button>';
+    else h += '<button class="btn go" data-act="leave">계속 간다</button>';
+    return h + '</section>';
+  },
+  scr_rest() {
+    const s = G.s;
+    return '<section class="page"><h2>모닥불</h2><p class="sub">불 곁에서 숨을 돌린다. 하나만 고를 수 있다.</p><div class="stack">' +
+      this.opt('rest', 'data-o="heal"', '쉰다', G.has('coal') ? '검은 석탄 때문에 쉴 수 없다' : '체력 ' + Math.floor(s.mhp * 0.3) + ' 회복', G.has('coal')) + this.opt('rest', 'data-o="ember"', '불을 지핀다', '불씨 6') + '</div></section>';
+  },
+  scr_chest() { const r = RELICS[G.s.pend.relic]; return '<section class="page"><h2>보물</h2><p class="sub">낡은 궤짝에서 연장을 찾았다.</p><div class="row"><div><b>' + r.n + '</b><span>' + r.d + '</span></div></div><button class="btn go" data-act="leave">챙겨서 간다</button></section>'; },
+  scr_forge() {
+    const p = G.s.pend; let h = '<section class="page"><h2>대장간</h2>';
+    if (p.done) h += '<p class="quote">' + p.done + '</p><button class="btn go" data-act="leave">계속 간다</button>';
+    else h += '<p class="sub">빈 대장간에 불이 남아 있다. 하나만 할 수 있다.</p><div class="stack">' + p.runes.map((r, i) => this.opt('forge', 'data-o="rune" data-i="' + i + '"', '각인 · ' + RUNES[r].n, RUNES[r].d)).join('') +
+      this.opt('forge', 'data-o="up"', '두루 벼린다', '무작위 카드 3장 +1') + this.opt('forge', 'data-o="rm"', '녹여 없앤다', '카드 한 장을 덱에서 없앰') + '</div>';
+    return h + '</section>';
+  },
+  scr_shop() {
+    const s = G.s, p = s.pend, pr = it => '<i class="price' + (s.gold < it.p ? ' no' : '') + '">은전 ' + it.p + '</i>';
+    let h = '<section class="page"><h2>상점</h2><p class="sub">가진 은전 ' + s.gold + '</p><h4>카드</h4><div class="stack">' + p.cards.map((it, i) => it.sold ? '' : this.cardH(tmpCard(it), { attr: 'data-act="insp" data-kind="shop" data-i="' + i + '"', extra: pr(it) })).join('') + '</div><h4>물건</h4><div class="stack">';
+    p.relics.forEach((it, i) => { if (!it.sold) h += this.opt('buy', 'data-kind="relics" data-i="' + i + '"', '연장 · ' + RELICS[it.id].n, RELICS[it.id].d, false, pr(it)); });
+    p.runes.forEach((it, i) => { if (!it.sold) h += this.opt('buy', 'data-kind="runes" data-i="' + i + '"', '각인 · ' + RUNES[it.id].n, RUNES[it.id].d, false, pr(it)); });
+    if (p.ember) h += this.opt('buy', 'data-kind="ember" data-i="0"', '불씨 ' + p.ember.n, '강화에 쓴다', false, pr(p.ember));
+    if (p.rm) h += this.opt('shoprm', '', '카드 녹이기', '카드 한 장을 덱에서 없앰', false, pr({ p: s.rmCost }));
+    return h + '</div><button class="btn go" data-act="leave">나간다</button></section>';
+  },
+  scr_event() {
+    const p = G.s.pend, ev = EVENTS[p.ev];
+    let h = '<section class="page"><h2>' + ev.n + '</h2><p class="quote">' + ev.d + '</p>';
+    if (p.res) h += '<p class="quote">' + p.res + '</p><button class="btn go" data-act="leave">계속 간다</button>';
+    else h += '<div class="stack">' + ev.o.map((o, i) => this.opt('ev', 'data-i="' + i + '"', o[0], o[1], o[3] && !o[3](G))).join('') + '</div>';
+    return h + '</section>';
+  },
+  endH(win) {
+    const s = G.s;
+    if (!s.counted) { s.counted = true; if (win) this.meta.wins++; this.save(); }
+    const best = s.deck.slice().sort((a, b) => b.lv - a.lv).slice(0, 3);
+    return '<section class="page"><h2>' + (win ? '큰 화로에 다시 불이 붙었다' : '불씨가 꺼졌다') + '</h2><p class="sub">' + (win ? '세 층을 모두 지났다.' : ACTS[s.act].sub + ' ' + ACTS[s.act].n + '에서 쓰러졌다.') + '</p>' +
+      '<table class="tbl"><tr><td>전투</td><td>' + s.st.fights + '</td></tr><tr><td>강화</td><td>' + s.st.ups + '</td></tr><tr><td>숙련 강화</td><td>' + s.st.mast + '</td></tr><tr><td>담금질</td><td>' + s.st.quench + '</td></tr></table>' +
+      '<h4>가장 공들인 카드</h4><div class="stack">' + best.map(k => this.cardH(k)).join('') + '</div><button class="btn go" data-act="title">처음으로</button></section>';
+  },
+  scr_dead() { return this.endH(false); },
+  scr_win() { return this.endH(true); },
+
+  // ── 겹침 창
+  branchModal(k) {
+    const d = CARDS[k.id];
+    return '<div class="modal"><div class="panel"><div class="mh"><h3>갈림 강화</h3></div><p class="sub">' + d.n + ' 카드가 +3이 되었다. 한 갈래를 고른다. 나중에 바꿀 수 없다.</p><div class="stack">' +
+      d.br.map((b, i) => '<button class="pickbr" data-act="br" data-u="' + k.u + '" data-i="' + i + '"><div class="brn"><b>' + b[0] + '</b><span>' + b[1] + '</span></div>' + this.cardH(Object.assign({}, k, { br: i })) + '</button>').join('') + '</div></div></div>';
+  },
+  modalH() {
+    const m = this.modal, s = G.s; let b = '';
+    const head = (t, x) => '<div class="mh"><h3>' + t + '</h3>' + (x || '') + '<button class="lk" data-act="close">닫기</button></div>';
+    if (m.t === 'help') b = head('도움말') + '<dl class="help">' + HELP.map(h => '<dt>' + h[0] + '</dt><dd>' + h[1] + '</dd>').join('') + '</dl>';
+    else if (m.t === 'deck') {
+      const ord = { atk: 0, skl: 1, pow: 2 }, list = s.deck.slice().sort((a, b2) => (ord[CARDS[a.id].t] - ord[CARDS[b2.id].t]) || (b2.lv - a.lv) || CARDS[a.id].n.localeCompare(CARDS[b2.id].n));
+      const out = s.scr !== 'combat';
+      b = head('덱 ' + s.deck.length + '장', '<span class="sub sm">불씨 ' + s.ember + '</span>') + '<p class="sub">' + (out ? '카드를 눌러 강화하거나 각인을 새긴다. 굵은 테두리는 지금 강화할 수 있는 카드다.' : '전투 중에는 볼 수만 있다.') + '</p>' +
+        (s.runes.length ? '<h4>아직 새기지 않은 각인</h4><div class="stack">' + s.runes.map(r => this.runeH(r)).join('') + '</div><h4>카드</h4>' : '') +
+        '<div class="grid">' + list.map(k => this.cardH(k, { attr: 'data-act="card" data-u="' + k.u + '"', cls: out && k.lv < MAXLV && G.upCost(k) <= s.ember ? 'canup' : '' })).join('') + '</div>';
+    } else if (m.t === 'card') {
+      const k = this.card(m.u), d = CARDS[k.id], out = s.scr !== 'combat';
+      b = head(d.n + (k.lv ? ' +' + k.lv : ''), '<span class="sub sm">불씨 ' + s.ember + '</span>');
+      if (k.lv < MAXLV) {
+        const nx = Object.assign({}, k, { lv: k.lv + 1 }), cost = G.upCost(k);
+        b += '<h4>지금</h4>' + this.cardH(k) + '<h4>강화하면</h4>' + this.cardH(nx) +
+          '<div class="xprow"><span>숙련 ' + k.xp + ' / ' + G.need(k.lv) + '</span><div class="track"><i style="width:' + (k.xp / G.need(k.lv) * 100) + '%"></i></div></div>' +
+          (out ? '<button class="btn go" data-act="up" data-u="' + k.u + '"' + (s.ember < cost ? ' disabled' : '') + '>강화 · 불씨 ' + cost + '</button>' : '') +
+          (k.lv < 3 && d.br ? this.brInfo(d, '+3에서 고를 갈래') : '') + (k.lv === 4 ? '<p class="sub">+5가 되면 각인 자리가 하나 더 생긴다.</p>' : '');
+      } else b += this.cardH(k) + '<p class="sub">더 벼릴 데가 없는 명품이다.</p>';
+      if (k.lv >= 3 && k.br != null) b += this.brInfo(d, '고른 갈래', k.br);
+      b += this.termH(k);
+      b += '<h4>각인 ' + k.ru.length + ' / ' + G.slots(k) + '</h4>' + (k.ru.length ? '<div class="stack">' + k.ru.map(r => this.runeH(r)).join('') + '</div>' : '<p class="sub">새긴 각인이 없다.</p>');
+      if (out && s.runes.length) {
+        b += '<h4>가진 각인</h4>' + (k.ru.length >= G.slots(k) ? '<p class="sub">자리가 차 있어 새로 새기면 가장 오래된 각인이 지워진다.</p>' : '') + '<div class="stack">' +
+          s.runes.map((r, i) => { const ok = RUNES[r].ok(d) && !k.ru.includes(r); return this.runeH(r, ok ? '<button class="btn sm" data-act="rune" data-u="' + k.u + '" data-i="' + i + '">새긴다</button>' : '<i class="price no">못 새김</i>'); }).join('') + '</div>';
+      }
+    } else if (m.t === 'pick') {
+      b = head(PICKT[m.mode]) + '<div class="grid">' + s.deck.map(k => this.cardH(k, { attr: 'data-act="pick" data-u="' + k.u + '"' })).join('') + '</div>';
+    } else if (m.t === 'pile') {
+      const c = G.c; if (!c) return '';
+      const list = (m.p === 'draw' ? c.draw.slice().sort((a, b2) => CARDS[a.id].n.localeCompare(CARDS[b2.id].n)) : c.disc);
+      b = head(m.p === 'draw' ? '뽑을 더미 ' + list.length + '장' : '버린 더미 ' + list.length + '장') + (m.p === 'draw' ? '<p class="sub">순서는 섞여 있다.</p>' : '') +
+        '<div class="grid">' + list.map(k => this.cardH(k)).join('') + '</div>' + (m.p !== 'draw' && c.exh.length ? '<h4>소멸한 카드</h4><div class="grid">' + c.exh.map(k => this.cardH(k)).join('') + '</div>' : '');
+    } else if (m.t === 'term') {
+      const k = m.k, d = CARDS[k.id], lv = k.lv + (k.tmp || 0);
+      b = head(d.n + (lv ? ' +' + lv : '')) + this.cardH(k) + (this.termH(k) || '<p class="sub">따로 풀이할 용어가 없는 카드다.</p>') +
+        (d.br ? (k.lv >= 3 && k.br != null ? this.brInfo(d, '고른 갈래', k.br) : this.brInfo(d, '+3에서 고를 갈래')) : '') +
+        ((k.ru || []).length ? '<h4>각인</h4><div class="stack">' + k.ru.map(r => this.runeH(r)).join('') + '</div>' : '');
+    } else if (m.t === 'insp') {
+      const p = s.pend, it = p && p.cards && p.cards[m.i]; if (!it) return '';
+      const k = tmpCard(it), d = CARDS[k.id];
+      b = head(d.n) + this.cardH(k) + this.termH(k) + '<h4>+5까지 올리면</h4>' + this.cardH(Object.assign({}, k, { lv: 5, br: null })) + this.brInfo(d, '+3에서 고를 갈래') +
+        (m.kind === 'reward' ? '<button class="btn go" data-act="take" data-i="' + m.i + '">이 카드를 가져간다</button>' : '<button class="btn go" data-act="buy" data-kind="cards" data-i="' + m.i + '"' + (s.gold < it.p ? ' disabled' : '') + '>산다 · 은전 ' + it.p + '</button>');
+    }
+    return '<div class="modal" data-act="close"><div class="panel" data-act="noop">' + b + '</div></div>';
+  },
+
+  // ── 연출 (숫자만 잠깐 띄운다)
+  playFx() {
+    const list = G.fx.splice(0); if (!list.length) return; let t = 0;
+    list.forEach(f => { if (f.k === 'st' || f.k === 'die' || f.k === 'eact' || f.k === 'blocked') return; setTimeout(() => this.fxOne(f), t); t += 90; });
+  },
+  fxOne(f) {
+    if (f.k === 'mast') { this.toast(CARDS[f.id].n + ' +' + f.lv + ' 숙련 강화'); return; }
+    const el = f.who === 'p' ? this.app.querySelector('.me') : this.app.querySelector('.enemy[data-i="' + f.who + '"]'); if (!el) return;
+    const r = el.getBoundingClientRect(), d = document.createElement('div');
+    d.className = 'fl';
+    d.textContent = f.k === 'dmg' ? '-' + f.n : f.k === 'blk' ? '방어 +' + f.n : f.k === 'heal' ? '+' + f.n : f.k === 'quench' ? '담금질' : f.k === 'immune' ? '면역' : '벼림 +1';
+    d.style.left = (r.left + r.width * 0.55 + (Math.random() * 60 - 30)) + 'px'; d.style.top = (r.top + 2) + 'px';
+    this.fxl.appendChild(d); setTimeout(() => d.remove(), 900);
+  },
+};
+window.addEventListener('DOMContentLoaded', () => UI.init());
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+</body>
+</html>
