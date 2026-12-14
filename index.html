@@ -128,7 +128,7 @@ i.price.no:not(.x){text-decoration:none}
 
 .me{background:var(--soft);box-shadow:none;margin-top:2px}.me .hp b{font-size:14px}
 .stack>.card,.panel>.card{flex:none}
-.card{-webkit-touch-callout:none}
+.card,.enemy{-webkit-touch-callout:none}.enemy[data-act]{cursor:pointer}
 .gl dt{margin-top:8px}.gl dt:first-child{margin-top:0}
 </style>
 </head>
@@ -681,7 +681,7 @@ const G = {
     const c = this.c, p = c.p; c.turn++; this.s.st.turns++;
     if (c.turn > 1) { if (p.keep > 0) p.keep--; else if (!p.pw.keepBlk) p.blk = 0; }
     if (p.st.heat > 0) { this.hurtP(p.st.heat, true); p.st.heat--; if (this.checkEnd()) return; }
-    c.en = 3 + (p.pw.turnEn || 0) + p.nextEn + (c.turn === 1 && this.has('bellows') ? 1 : 0) + (this.has('coal') ? 1 : 0); p.nextEn = 0;
+    c.en = 3 + (p.pw.turnEn || 0) + p.nextEn + (c.turn === 1 && this.has('bellows') ? 1 : 0) + (this.has('coal') ? 1 : 0); p.nextEn = 0; c.base = c.en;
     const n = 5 + (p.pw.turnDraw || 0) + p.nextDraw + (c.turn === 1 && this.has('lantern') ? 2 : 0) + (this.has('bag') ? 1 : 0); p.nextDraw = 0;
     c.flags.firstAtk = true; c.flags.qEn = true; c.flags.seal = true; c.seq = { n: 0, last: null };
     if (p.pw.turnBlk) this.blockP(p.pw.turnBlk, true);
@@ -900,7 +900,8 @@ const STAT = { heat: '달굼', chill: '냉기', crack: '균열', str: '벼림', 
 const PWS = { turnHeat: ['불가마', '내 차례마다 모든 적에게 달굼'], turnBlk: ['단단한 마음', '내 차례마다 방어'], xp: ['장인 정신', '숙련을 더 얻음'], turnEn: ['용광로의 심장', '내 차례마다 기력'], turnDraw: ['더 뽑기', '내 차례마다 카드를 더 뽑음'], noDecay: ['꺼지지 않는 불', '적의 달굼이 줄지 않음'], keepBlk: ['강철 의지', '방어가 사라지지 않음'] };
 const PASS = { armor: n => ['껍데기 ' + n, '타격 한 번마다 피해가 ' + n + ' 줄어든다. 달굼과 담금질 피해는 그대로 들어간다.'], immune: n => [(n === 'heat' ? '달굼' : '냉기') + ' 면역', (n === 'heat' ? '달굼' : '냉기') + '이 걸리지 않는다.'], rage: n => ['성미 ' + n, '한 차례에 카드를 ' + n + '장 넘게 내면 낼 때마다 벼림이 1 오른다.'] };
 const HELP = [
-  ['조작', '카드를 누르면 고른 상태가 된다. 한 번 더 누르거나 상대를 누르면 낸다. 어디서든 카드를 길게 누르면 그 카드의 용어 풀이가 나온다.'],
+  ['조작', '카드를 누르면 고른 상태가 된다. 한 번 더 누르거나 상대를 누르면 낸다. 어디서든 카드를 길게 누르면 그 카드의 용어 풀이가 나온다. 상대를 누르면 다음 행동과 특성, 걸린 상태의 풀이가 나온다. 낼 카드를 고른 상태에서는 상대를 길게 누른다.'],
+  ['기력', '카드를 내는 데 쓴다. 차례마다 기본치로 채워진다. 카드나 연장으로 얻는 기력은 기본치를 넘겨서 쌓인다. 남은 기력은 차례가 끝나면 사라진다.'],
   ['강화', '불씨를 써서 카드를 +5까지 올린다. 덱에서 카드를 누르면 된다. +3에서 두 갈래 중 하나를 고르고, +5가 되면 각인 자리가 하나 더 생긴다.'],
   ['숙련', '카드를 낼 때마다 쌓인다. 다 차면 그 자리에서 영구히 +1 강화된다. 카드 아래 가는 줄이 숙련이다.'],
   ['각인', '카드에 새기는 영구 효과. 덱에서 카드를 눌러 새긴다.'],
@@ -939,17 +940,18 @@ const UI = {
     // 카드를 길게 누르면 용어 풀이 창을 연다
     let lp = null; const cancel = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
     this.app.addEventListener('pointerdown', e => {
-      cancel(); const el = e.target.closest('.card[data-ci]'); if (!el) return; const k = this._cards[+el.dataset.ci];
+      cancel(); const el = e.target.closest('.card[data-ci], .enemy[data-act]'); if (!el) return;
+      const mk = el.classList.contains('enemy') ? { t: 'foe', i: +el.dataset.i } : { t: 'term', k: this._cards[+el.dataset.ci] };
       lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => {
-        lp = null; if (!k || this.app.querySelector('.pickbr') || (this.modal && this.modal.t === 'term')) return;
-        this._lp = true; this.modal = { t: 'term', k, back: this.modal }; this.render();
+        lp = null; if ((mk.t === 'term' && !mk.k) || this.app.querySelector('.pickbr') || (this.modal && (this.modal.t === 'term' || this.modal.t === 'foe'))) return;
+        this._lp = true; mk.back = this.modal; this.modal = mk; this.render();
       }, 450) };
     });
     this.app.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) cancel(); });
     const up = () => { cancel(); if (this._lp) setTimeout(() => { this._lp = false; }, 80); };
     this.app.addEventListener('pointerup', up); this.app.addEventListener('pointercancel', up);
     this.app.addEventListener('scroll', cancel, true);
-    this.app.addEventListener('contextmenu', e => { if (e.target.closest('.card')) e.preventDefault(); });
+    this.app.addEventListener('contextmenu', e => { if (e.target.closest('.card, .enemy')) e.preventDefault(); });
     this.render();
   },
   hasSave() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } },
@@ -985,7 +987,7 @@ const UI = {
         if (G.canPlay(k) && (!G.needsT(k) || G.c.es.filter(e => e.hp > 0).length === 1)) G.play(i, -1);
         this.sel = -1; break;
       }
-      case 'target': { const k = G.c && G.c.hand[this.sel]; if (k && G.needsT(k) && G.canPlay(k)) { G.play(this.sel, +d.i); this.sel = -1; } else return; break; }
+      case 'target': { const k = G.c && G.c.hand[this.sel]; if (k && G.needsT(k) && G.canPlay(k)) { G.play(this.sel, +d.i); this.sel = -1; } else this.modal = { t: 'foe', i: +d.i }; break; }
       case 'end': this.sel = -1; G.endTurn(); break;
       case 'deck': this.modal = { t: 'deck' }; break;
       case 'card': this.modal = { t: 'card', u: +d.u, back: { t: 'deck' } }; break;
@@ -1085,10 +1087,10 @@ const UI = {
         '<div class="tags">' + (e.blk ? tag('방어 ' + e.blk, '', 'fill') : '') + this.pass(d) + this.sts(e.st) + '</div></div>';
     }).join('');
     const hand = c.hand.map((k, i) => this.cardH(k, { cls: 'hc' + (i === this.sel ? ' sel' : '') + (G.canPlay(k) ? '' : ' no'), attr: 'data-act="hc" data-i="' + i + '"' })).join('');
-    let dots = ''; for (let i = 0; i < Math.max(3, c.en); i++) dots += '<i class="' + (i < c.en ? 'on' : '') + '"></i>';
+    const base = c.base || 3; let dots = ''; for (let i = 0; i < Math.max(base, c.en); i++) dots += '<i class="' + (i < c.en ? 'on' : '') + '"></i>';
     const hint = !sel ? '카드를 눌러 고른다' : !G.canPlay(sel) ? '기력이 모자란다' : selT && nAlive > 1 ? '낼 상대를 누른다' : '한 번 더 누르면 낸다';
     return '<section class="page combat"><div class="enemies">' + es + '</div><div class="me">' + this.hpbar(s.hp, s.mhp, '<b>나</b>') + '<div class="tags">' + (p.blk ? tag('방어 ' + p.blk, '', 'fill') : '') + this.sts(p.st) + this.pws(p.pw) + '</div></div>' +
-      '<div class="bar"><span class="energy">기력 <span class="dots">' + dots + '</span> <b>' + c.en + '</b></span><span class="sp"></span><button class="lk" data-act="pile" data-p="draw">뽑을 더미 ' + c.draw.length + '</button><button class="lk" data-act="pile" data-p="disc">버린 더미 ' + c.disc.length + '</button></div>' +
+      '<div class="bar"><span class="energy">기력 <span class="dots">' + dots + '</span> <b>' + c.en + '</b> / ' + base + '</span><span class="sp"></span><button class="lk" data-act="pile" data-p="draw">뽑을 더미 ' + c.draw.length + '</button><button class="lk" data-act="pile" data-p="disc">버린 더미 ' + c.disc.length + '</button></div>' +
       '<div class="handhd"><h4>손패 ' + c.hand.length + '장</h4><span class="hint">' + hint + '</span>' + (sel && this.terms(sel).length ? '<button class="lk" data-act="term">용어</button>' : '') + '</div><div class="hand" id="hand">' + hand + '</div><button class="btn go end" data-act="end">차례 끝</button></section>';
   },
   scr_reward() {
@@ -1181,6 +1183,21 @@ const UI = {
       const list = (m.p === 'draw' ? c.draw.slice().sort((a, b2) => CARDS[a.id].n.localeCompare(CARDS[b2.id].n)) : c.disc);
       b = head(m.p === 'draw' ? '뽑을 더미 ' + list.length + '장' : '버린 더미 ' + list.length + '장') + (m.p === 'draw' ? '<p class="sub">순서는 섞여 있다.</p>' : '') +
         '<div class="grid">' + list.map(k => this.cardH(k)).join('') + '</div>' + (m.p !== 'draw' && c.exh.length ? '<h4>소멸한 카드</h4><div class="grid">' + c.exh.map(k => this.cardH(k)).join('') + '</div>' : '');
+    } else if (m.t === 'foe') {
+      const e = G.c && G.c.es[m.i]; if (!e || e.hp <= 0) return '';
+      const d = ENEMIES[e.id], mv = G.intent(e), x = mv.m, who = x.all ? '모든 상대가 ' : '', L = [];
+      if (mv.dmg != null) L.push(['공격 ' + mv.dmg + (mv.hits > 1 ? '×' + mv.hits : ''), '내 방어를 먼저 깎고 남은 만큼 체력이 줄어든다.' + (mv.hits > 1 ? ' ' + mv.hits + '번 나눠 때린다.' : '') + ' 상대의 벼림과 냉기, 내 균열은 이미 계산된 수치다.']);
+      if (x.blk) L.push(['방어 ' + x.blk, '상대가 방어를 얻는다. 내 공격 피해를 그만큼 막고, 상대의 다음 차례에 사라진다.']);
+      if (x.str) L.push(['벼림 +' + x.str, who + '벼림을 얻는다. ' + hp('벼림')]);
+      if (x.heal) L.push(['회복 ' + x.heal, who + '체력을 회복한다.']);
+      ['heat', 'chill', 'crack'].forEach(k => { if (x[k]) L.push([STAT[k] + ' ' + x[k], '나에게 건다. ' + hp(STAT[k])]); });
+      if (x.slag) L.push(['쇠찌꺼기 ' + x.slag, '내 버린 더미에 방해 카드 쇠찌꺼기를 넣는다. 비용 1에 아무 효과가 없고, 내면 그 전투에서 사라진다.']);
+      const dl = a => '<dl class="help gl">' + a.map(g => '<dt>' + g[0] + '</dt><dd>' + g[1] + '</dd>').join('') + '</dl>';
+      const ps = Object.keys(PASS).filter(k => d[k]).map(k => PASS[k](d[k]));
+      const st = Object.keys(STAT).filter(k => e.st[k] > 0).map(k => [STAT[k] + ' ' + e.st[k], hp(STAT[k])]);
+      if (e.blk) st.unshift(['방어 ' + e.blk, '내 공격 피해를 그만큼 막는다. 상대의 다음 차례에 사라진다.']);
+      b = head(d.n) + this.hpbar(e.hp, e.mhp) + '<h4>다음 행동</h4>' + (L.length ? dl(L) : '<p class="sub">아무것도 하지 않는다.</p>') +
+        (ps.length ? '<h4>특성</h4>' + dl(ps) : '') + (st.length ? '<h4>지금 걸린 상태</h4>' + dl(st) : '');
     } else if (m.t === 'term') {
       const k = m.k, d = CARDS[k.id], lv = k.lv + (k.tmp || 0);
       b = head(d.n + (lv ? ' +' + lv : '')) + this.cardH(k) + (this.termH(k) || '<p class="sub">따로 풀이할 용어가 없는 카드다.</p>') +
